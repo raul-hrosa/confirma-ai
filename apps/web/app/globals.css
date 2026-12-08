@@ -1391,3 +1391,105 @@ button.tm:hover {
   font-size: 1.75rem;
   margin-bottom: 0.4rem;
 }
+
+/* serviços */
+.pill {
+  background: var(--soft);
+  color: var(--brand-d);
+  font-weight: 700;
+  font-size: 0.85rem;
+  border-radius: 999px;
+  padding: 0.4rem 0.9rem;
+}
+.svc-row {
+  display: grid;
+  grid-template-columns: 2.9rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem 0.9rem;
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.svc-row .ic {
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 14px;
+  background: var(--soft);
+  color: var(--brand);
+  display: grid;
+  place-items: center;
+  font-size: 1.35rem;
+}
+.svc-row.off .ic {
+  background: #eceff3;
+  color: #7b8494;
+}
+.svc-row.off .info b {
+  color: var(--muted);
+}
+.svc-row .info b {
+  display: block;
+  line-height: 1.2;
+}
+.svc-row .info span {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.svc-row .acts {
+  grid-column: 2 / -1;
+  display: flex;
+  gap: 0.5rem;
+}
+.svc-row .acts form {
+  display: contents;
+}
+.fp {
+  padding: 0 1.1rem 1.2rem;
+}
+.fp label:first-child {
+  margin-top: 0;
+}
+.fp .two {
+  margin-top: 1rem;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.7rem;
+}
+.in-suffix,
+.in-prefix {
+  position: relative;
+}
+.in-suffix input {
+  padding-right: 3rem;
+}
+.in-prefix input {
+  padding-left: 2.8rem;
+}
+.in-suffix span,
+.in-prefix span {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-weight: 700;
+  font-size: 0.9rem;
+}
+.in-suffix span {
+  right: 1rem;
+}
+.in-prefix span {
+  left: 1rem;
+}
+.fp button[type='submit'] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+@media (min-width: 900px) {
+  .svc-row {
+    grid-template-columns: 2.9rem minmax(0, 1fr) auto auto;
+  }
+  .svc-row .acts {
+    grid-column: auto;
+  }
+}
