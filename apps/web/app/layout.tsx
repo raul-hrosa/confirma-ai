@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import { Analytics } from '@vercel/analytics/next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import './globals.css';
@@ -13,6 +14,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="pt-BR">
       <body>
         {children}
+        <Analytics />
         <footer className="site-footer">
           <Link href="/privacidade">Privacidade</Link> · <Link href="/termos">Termos de uso</Link>
         </footer>

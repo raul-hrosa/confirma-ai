@@ -14,6 +14,7 @@
     "@agenda/core": "workspace:*",
     "@prisma/adapter-pg": "7.10.1",
     "@prisma/client": "7.10.1",
+    "@vercel/analytics": "^2.0.1",
     "dotenv": "^18.0.10",
     "luxon": "^3.7.2",
     "next": "^16.5.1",
