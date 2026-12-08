@@ -32,13 +32,15 @@ export function isOverlapError(e: unknown): boolean {
   return text.includes('Appointment_no_overlap') || text.includes('23P01');
 }
 
-async function freeSlots(
+export async function freeSlots(
   pro: ProfessionalRules,
   durationMin: number,
   fromDate: string,
   days: number,
   now: Date,
   db: Prisma.TransactionClient | typeof prisma = prisma,
+  /** Ignore this appointment's own time (used when rescheduling it). */
+  excludeAppointmentId?: string,
 ): Promise<Date[]> {
   const from = DateTime.fromISO(fromDate, { zone: pro.timezone });
   const rangeStart = from.minus({ days: 1 }).toJSDate();
@@ -52,6 +54,7 @@ async function freeSlots(
     db.appointment.findMany({
       where: {
         professionalId: pro.id,
+        ...(excludeAppointmentId ? { id: { not: excludeAppointmentId } } : {}),
         status: { in: ['SCHEDULED', 'CONFIRMED'] },
         startsAt: { lt: rangeEnd },
         endsAt: { gt: rangeStart },
@@ -84,6 +87,7 @@ export async function listFreeSlotsByDay(
   pro: ProfessionalRules,
   durationMin: number,
   now = new Date(),
+  excludeAppointmentId?: string,
 ): Promise<Map<string, Date[]>> {
   const today = DateTime.fromJSDate(now, { zone: pro.timezone }).toFormat('yyyy-MM-dd');
   const slots = await freeSlots(
@@ -92,6 +96,8 @@ export async function listFreeSlotsByDay(
     today,
     Math.min(LISTED_DAYS, pro.maxHorizonDays),
     now,
+    prisma,
+    excludeAppointmentId,
   );
   const byDay = new Map<string, Date[]>();
   for (const s of slots) {

@@ -164,3 +164,10 @@ main.wide {
 .appt {
   flex-wrap: wrap;
 }
+button.chipbtn {
+  width: auto;
+  margin: 0;
+  background: transparent;
+  color: var(--accent);
+  font-weight: 400;
+}
