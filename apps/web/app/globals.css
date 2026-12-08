@@ -864,15 +864,9 @@ ul.list li:last-child {
   border-radius: var(--r);
   padding: 0.9rem;
   box-shadow: var(--shadow);
-  border-left: 5px solid var(--wait);
-}
-.ev .c.CONFIRMED,
-.ev .c.DONE {
-  border-left-color: var(--ok);
 }
 .ev .c.CANCELLED,
 .ev .c.NO_SHOW {
-  border-left-color: var(--bad);
   opacity: 0.8;
 }
 .ev .top {
