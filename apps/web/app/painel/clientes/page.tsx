@@ -1,6 +1,8 @@
 import { deleteClient } from '@/app/actions/painel';
 import { requireProfessional } from '@/lib/auth-guard';
+import { initialsOf } from '@/components/icons';
 import { prisma } from '@/lib/db';
+import { formatPhone } from '@/lib/format';
 
 export default async function Clientes({
   searchParams,
@@ -33,10 +35,11 @@ export default async function Clientes({
         <ul className="list">
           {clients.map((c) => (
             <li key={c.id}>
-              <div>
+              <div className="av sm">{initialsOf(c.name)}</div>
+              <div style={{ flex: 1 }}>
                 <strong>{c.name}</strong>
                 <div className="hint">
-                  {c.phone} · {c._count.appointments} atendimento(s)
+                  {formatPhone(c.phone)} · {c._count.appointments} atendimento(s)
                   {c.reminderConsentAt ? ' · aceitou lembretes' : ''}
                 </div>
               </div>

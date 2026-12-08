@@ -78,7 +78,7 @@ test('client books, professional sees it, client confirms and cancels', async ({
     { name: 'session', value: sessionToken, url: baseURL ?? 'http://localhost:3000' },
   ]);
   await proPage.goto(`/painel?dia=${dayKey}`);
-  await expect(proPage.getByText('Maria E2E')).toBeVisible();
+  await expect(proPage.getByRole('article').getByText('Maria E2E')).toBeVisible();
   await expect(
     proPage.getByText('Aguardando').or(proPage.getByText('Agendado')).first(),
   ).toBeVisible();
