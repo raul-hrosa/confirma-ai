@@ -1392,7 +1392,7 @@ button.tm:hover {
   margin-bottom: 0.4rem;
 }
 
-/* serviços */
+/* formulário em linha e tabela */
 .pill {
   background: var(--soft);
   color: var(--brand-d);
@@ -1401,58 +1401,28 @@ button.tm:hover {
   border-radius: 999px;
   padding: 0.4rem 0.9rem;
 }
-.svc-row {
+.content main > .panel {
+  margin-bottom: 1rem;
+}
+.fh {
   display: grid;
-  grid-template-columns: 2.9rem minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 0.5rem 0.9rem;
-  padding: 0.9rem 1.1rem;
-  border-top: 1px solid var(--line);
-}
-.svc-row .ic {
-  width: 2.9rem;
-  height: 2.9rem;
-  border-radius: 14px;
-  background: var(--soft);
-  color: var(--brand);
-  display: grid;
-  place-items: center;
-  font-size: 1.35rem;
-}
-.svc-row.off .ic {
-  background: #eceff3;
-  color: #7b8494;
-}
-.svc-row.off .info b {
-  color: var(--muted);
-}
-.svc-row .info b {
-  display: block;
-  line-height: 1.2;
-}
-.svc-row .info span {
-  font-size: 0.85rem;
-  color: var(--muted);
-}
-.svc-row .acts {
-  grid-column: 2 / -1;
-  display: flex;
-  gap: 0.5rem;
-}
-.svc-row .acts form {
-  display: contents;
-}
-.fp {
+  gap: 0 0.8rem;
   padding: 0 1.1rem 1.2rem;
-}
-.fp label:first-child {
-  margin-top: 0;
-}
-.fp .two {
-  margin-top: 1rem;
-  display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0.7rem;
+}
+.fh .f-name {
+  grid-column: 1 / -1;
+}
+.fh label {
+  margin-top: 0.4rem;
+}
+.fh button[type='submit'] {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
 }
 .in-suffix,
 .in-prefix {
@@ -1479,17 +1449,165 @@ button.tm:hover {
 .in-prefix span {
   left: 1rem;
 }
-.fp button[type='submit'] {
+.tbl {
+  width: 100%;
+  border-collapse: collapse;
+}
+.tbl thead {
+  display: none;
+}
+.tbl tr {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: start;
+  gap: 0.3rem 1rem;
+  padding: 0.9rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.tbl td {
+  display: block;
+}
+.tbl td:first-child,
+.tbl td.acts {
+  grid-column: 1 / -1;
+}
+.tbl td[data-label]::before {
+  content: attr(data-label);
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+.tbl td:first-child::before {
+  display: none;
+}
+.tbl tr.off b {
+  color: var(--muted);
+}
+.tbl td.acts {
   display: flex;
-  align-items: center;
-  justify-content: center;
   gap: 0.5rem;
 }
+.tbl td.acts form {
+  display: contents;
+}
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.pager {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.8rem 1.1rem;
+  border-top: 1px solid var(--line);
+}
+.pager .info {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+.pages {
+  display: flex;
+  gap: 0.3rem;
+}
+.pages a,
+.pages span {
+  min-width: 2.4rem;
+  height: 2.4rem;
+  padding: 0 0.6rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.9rem;
+  color: var(--ink);
+}
+.pages a:hover {
+  background: var(--bg);
+}
+.pages a[aria-current='page'] {
+  background: var(--brand);
+  color: #fff;
+}
+.pages span.off,
+.pages span.gap {
+  color: var(--muted);
+  opacity: 0.6;
+}
 @media (min-width: 900px) {
-  .svc-row {
-    grid-template-columns: 2.9rem minmax(0, 1fr) auto auto;
+  .fh {
+    grid-template-columns: minmax(0, 2fr) 11rem 11rem auto;
+    align-items: end;
   }
-  .svc-row .acts {
+  .fh .f-name {
     grid-column: auto;
   }
+  .fh button[type='submit'] {
+    grid-column: auto;
+    margin: 0;
+    min-height: 3.4rem;
+    padding: 0 1.6rem;
+  }
+  .tbl {
+    table-layout: fixed;
+  }
+  .tbl thead {
+    display: table-header-group;
+  }
+  .tbl th:nth-child(n + 2):nth-child(-n + 4) {
+    width: 9.5rem;
+  }
+  .tbl th:last-child {
+    width: 15rem;
+  }
+  .tbl thead th {
+    text-align: left;
+    font-size: 0.78rem;
+    color: var(--muted);
+    font-weight: 700;
+    padding: 0.6rem 1.1rem;
+    background: var(--bg);
+    border-top: 1px solid var(--line);
+  }
+  .tbl tr {
+    display: table-row;
+    padding: 0;
+  }
+  .tbl td {
+    display: table-cell;
+    padding: 0.85rem 1.1rem;
+    vertical-align: middle;
+    border-top: 1px solid var(--line);
+  }
+  .tbl td[data-label]::before {
+    display: none;
+  }
+  .tbl td.acts {
+    display: table-cell;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .tbl td.acts form {
+    display: inline-block;
+    margin-left: 0.4rem;
+  }
+}
+.who-cell {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+}
+@media (max-width: 899px) {
+  .tbl td:first-child .who-cell {
+    width: 100%;
+  }
+}
+.tbl td {
+  white-space: nowrap;
 }

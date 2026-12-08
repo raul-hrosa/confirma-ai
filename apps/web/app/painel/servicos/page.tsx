@@ -1,23 +1,29 @@
 import { createService, deleteService, toggleService } from '@/app/actions/painel';
-import { Icon, type IconName } from '@/components/icons';
+import { Icon } from '@/components/icons';
+import { Pagination } from '@/components/pagination';
 import { requireProfessional } from '@/lib/auth-guard';
 import { prisma } from '@/lib/db';
+import { PAGE_SIZE, parsePage } from '@/lib/pagination';
 
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
-const ICONS: IconName[] = ['zap', 'calendar', 'user'];
 
 export default async function Servicos({
   searchParams,
 }: {
-  searchParams: Promise<{ erro?: string }>;
+  searchParams: Promise<{ erro?: string; pagina?: string }>;
 }) {
   const pro = await requireProfessional();
-  const { erro } = await searchParams;
+  const { erro, pagina } = await searchParams;
+  const where = { professionalId: pro.id };
+  const count = await prisma.service.count({ where });
+  const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
+  const page = Math.min(parsePage(pagina), pages);
   const services = await prisma.service.findMany({
-    where: { professionalId: pro.id },
+    where,
     orderBy: { name: 'asc' },
+    skip: (page - 1) * PAGE_SIZE,
+    take: PAGE_SIZE,
   });
-  const activeCount = services.filter((s) => s.active).length;
 
   return (
     <main className="wide">
@@ -26,9 +32,6 @@ export default async function Servicos({
           <h1>Serviços</h1>
           <p className="hint">O que seus clientes podem agendar pelo seu link.</p>
         </div>
-        <span className="pill">
-          {activeCount} ativo{activeCount === 1 ? '' : 's'} de {services.length}
-        </span>
       </div>
 
       {erro && (
@@ -39,104 +42,120 @@ export default async function Servicos({
         </p>
       )}
 
-      <div className="cols">
-        <section className="panel">
-          <div className="ph">
-            <b>Seus serviços</b>
-            <span>{services.length} cadastrado(s)</span>
+      <section className="panel">
+        <div className="ph">
+          <b>Novo serviço</b>
+          <span>Não escreva dados de saúde de clientes.</span>
+        </div>
+        <form action={createService} className="fh">
+          <div className="f-name">
+            <label htmlFor="name">Nome</label>
+            <input
+              id="name"
+              name="name"
+              required
+              maxLength={80}
+              placeholder="Ex.: Sessão de 50 min"
+            />
           </div>
-          {services.length === 0 ? (
-            <div className="blank">
-              <Icon name="list" />
-              <b>Nenhum serviço ainda</b>
-              <span>Cadastre o primeiro ao lado para abrir sua agenda.</span>
-            </div>
-          ) : (
-            services.map((s, i) => (
-              <article key={s.id} className={s.active ? 'svc-row' : 'svc-row off'}>
-                <span className="ic">
-                  <Icon name={ICONS[i % ICONS.length] ?? 'zap'} />
-                </span>
-                <div className="info">
-                  <b>{s.name}</b>
-                  <span>
-                    {s.durationMin} min
-                    {s.priceCents != null ? ` · ${brl.format(s.priceCents / 100)}` : ' · Sem preço'}
-                  </span>
-                </div>
-                <span className={s.active ? 'badge ok' : 'badge DONE'}>
-                  {s.active ? 'Ativo' : 'Inativo'}
-                </span>
-                <div className="acts">
-                  <form action={toggleService}>
-                    <input type="hidden" name="id" value={s.id} />
-                    <button type="submit" className="mini sec">
-                      {s.active ? 'Desativar' : 'Ativar'}
-                    </button>
-                  </form>
-                  <form action={deleteService}>
-                    <input type="hidden" name="id" value={s.id} />
-                    <button type="submit" className="mini ghost">
-                      Excluir
-                    </button>
-                  </form>
-                </div>
-              </article>
-            ))
-          )}
-        </section>
-
-        <aside className="rail">
-          <section className="panel">
-            <div className="ph">
-              <b>Novo serviço</b>
-            </div>
-            <form action={createService} className="fp">
-              <label htmlFor="name">Nome</label>
+          <div>
+            <label htmlFor="durationMin">Duração</label>
+            <div className="in-suffix">
               <input
-                id="name"
-                name="name"
+                id="durationMin"
+                name="durationMin"
+                type="number"
+                min={5}
+                max={480}
+                step={5}
+                defaultValue={50}
                 required
-                maxLength={80}
-                placeholder="Ex.: Sessão de 50 min"
               />
-              <div className="two">
-                <div>
-                  <label htmlFor="durationMin">Duração</label>
-                  <div className="in-suffix">
-                    <input
-                      id="durationMin"
-                      name="durationMin"
-                      type="number"
-                      min={5}
-                      max={480}
-                      step={5}
-                      defaultValue={50}
-                      required
-                    />
-                    <span>min</span>
-                  </div>
-                </div>
-                <div>
-                  <label htmlFor="price">Preço (opcional)</label>
-                  <div className="in-prefix">
-                    <span>R$</span>
-                    <input id="price" name="price" inputMode="decimal" placeholder="80,00" />
-                  </div>
-                </div>
-              </div>
-              <button type="submit">
-                <Icon name="check" />
-                Adicionar serviço
-              </button>
-            </form>
-          </section>
-          <div className="note">
-            <Icon name="shield" />
-            <span>Não escreva observações clínicas ou dados de saúde de clientes no sistema.</span>
+              <span>min</span>
+            </div>
           </div>
-        </aside>
-      </div>
+          <div>
+            <label htmlFor="price">Preço (opcional)</label>
+            <div className="in-prefix">
+              <span>R$</span>
+              <input id="price" name="price" inputMode="decimal" placeholder="80,00" />
+            </div>
+          </div>
+          <button type="submit">
+            <Icon name="check" />
+            Adicionar
+          </button>
+        </form>
+      </section>
+
+      <section className="panel table-panel">
+        <div className="ph">
+          <b>Seus serviços</b>
+          <span>{count} cadastrado(s)</span>
+        </div>
+        {count === 0 ? (
+          <div className="blank">
+            <Icon name="list" />
+            <b>Nenhum serviço ainda</b>
+            <span>Cadastre o primeiro acima para abrir sua agenda.</span>
+          </div>
+        ) : (
+          <table className="tbl">
+            <thead>
+              <tr>
+                <th>Serviço</th>
+                <th>Duração</th>
+                <th>Preço</th>
+                <th>Status</th>
+                <th>
+                  <span className="sr">Ações</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {services.map((s) => (
+                <tr key={s.id} className={s.active ? undefined : 'off'}>
+                  <td data-label="Serviço">
+                    <b>{s.name}</b>
+                  </td>
+                  <td data-label="Duração">{s.durationMin} min</td>
+                  <td data-label="Preço">
+                    {s.priceCents != null ? brl.format(s.priceCents / 100) : 'Sem preço'}
+                  </td>
+                  <td data-label="Status">
+                    <span className={s.active ? 'badge ok' : 'badge DONE'}>
+                      {s.active ? 'Ativo' : 'Inativo'}
+                    </span>
+                  </td>
+                  <td className="acts">
+                    <form action={toggleService}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <button type="submit" className="mini sec">
+                        {s.active ? 'Desativar' : 'Ativar'}
+                      </button>
+                    </form>
+                    <form action={deleteService}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <button type="submit" className="mini ghost">
+                        Excluir
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+        {count > 0 && (
+          <Pagination
+            page={page}
+            total={pages}
+            count={count}
+            pageSize={PAGE_SIZE}
+            href={(p) => `/painel/servicos?pagina=${p}`}
+          />
+        )}
+      </section>
     </main>
   );
 }
