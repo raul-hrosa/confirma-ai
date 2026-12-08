@@ -1,4 +1,5 @@
 import { verifyLogin } from '@/app/actions/auth';
+import { Centered } from '@/components/shell';
 
 // The token is only consumed by the POST below, never by this GET, so e-mail
 // scanners that prefetch links cannot burn it.
@@ -9,8 +10,8 @@ export default async function Verificar({
 }) {
   const { token } = await searchParams;
   return (
-    <main>
-      <h1>Entrar na Agenda</h1>
+    <Centered>
+      <h1>Entrar no Confirma</h1>
       {token ? (
         <form action={verifyLogin}>
           <input type="hidden" name="token" value={token} />
@@ -22,6 +23,6 @@ export default async function Verificar({
           Link inválido.
         </p>
       )}
-    </main>
+    </Centered>
   );
 }

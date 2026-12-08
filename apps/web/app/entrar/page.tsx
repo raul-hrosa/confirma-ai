@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Centered } from '@/components/shell';
 import { requestLogin } from '@/app/actions/auth';
 
 const ERRORS: Record<string, string> = {
@@ -14,7 +15,7 @@ export default async function Entrar({
 }) {
   const { enviado, erro } = await searchParams;
   return (
-    <main>
+    <Centered>
       <h1>Entrar</h1>
       {enviado ? (
         <p className="ok" role="status">
@@ -35,6 +36,6 @@ export default async function Entrar({
       <p className="hint">
         Ainda não tem conta? <Link href="/cadastro">Criar minha agenda</Link>
       </p>
-    </main>
+    </Centered>
   );
 }

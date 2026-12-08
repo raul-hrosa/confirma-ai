@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DateTime } from 'luxon';
 import { cancelAppointment, confirmAppointment } from '@/app/actions/cliente';
+import { Icon } from '@/components/icons';
+import { Shell } from '@/components/shell';
 import { describeLink, findByToken } from '@/lib/appointment-link';
 
 type Props = {
@@ -34,12 +36,22 @@ export default async function LinkDoCliente({ params, searchParams }: Props) {
   const { state, canChange } = describeLink(a);
   const pro = a.professional;
   const start = DateTime.fromJSDate(a.startsAt, { zone: pro.timezone }).setLocale('pt-BR');
-  const when = start.toFormat("cccc, dd/MM 'às' HH:mm");
   const hours = Math.round((pro.minCancelNoticeMin / 60) * 10) / 10;
 
+  const badge =
+    state === 'open' ? (
+      <span className={`badge ${a.status}`}>
+        {a.status === 'CONFIRMED' ? 'Confirmado' : 'Aguardando confirmação'}
+      </span>
+    ) : null;
+
   return (
-    <main>
-      <h1>Seu agendamento</h1>
+    <Shell
+      title={`Olá, ${a.client.name.split(' ')[0]}`}
+      subtitle={`Este é o seu horário com ${pro.name}.`}
+      proName={pro.name}
+      badge={badge}
+    >
       {ok && OK[ok] && (
         <p className="ok" role="status">
           {OK[ok]}
@@ -50,23 +62,36 @@ export default async function LinkDoCliente({ params, searchParams }: Props) {
           {ERR[erro] ?? 'Algo deu errado.'}
         </p>
       )}
-      <p>
-        <strong>{a.service.name}</strong> com {pro.name}
-        <br />
-        {when} <span className="hint">(horário de {start.toFormat('ZZZZ')})</span>
-        <br />
-        <span className="hint">Olá, {a.client.name}.</span>
-      </p>
+      <div className="card sum">
+        <div className="leaf">
+          <small>{start.toFormat('LLL')}</small>
+          <b>{start.toFormat('dd')}</b>
+        </div>
+        <div>
+          <b className="t">{start.toFormat("cccc, dd/MM 'às' HH:mm")}</b>
+          <span>
+            {a.service.name} com {pro.name}
+          </span>
+          <br />
+          <span>(horário de {start.toFormat('ZZZZ')})</span>
+        </div>
+      </div>
 
-      {state === 'closed' && <p>{CLOSED[a.status] ?? 'Este agendamento foi encerrado.'}</p>}
-      {state === 'expired' && <p>Este link não está mais ativo, pois o horário já começou.</p>}
+      {state === 'closed' && (
+        <div className="note bad">
+          <Icon name="info" />
+          <span>{CLOSED[a.status] ?? 'Este agendamento foi encerrado.'}</span>
+        </div>
+      )}
+      {state === 'expired' && (
+        <div className="note bad">
+          <Icon name="info" />
+          <span>Este link não está mais ativo, pois o horário já começou.</span>
+        </div>
+      )}
 
       {state === 'open' && (
         <>
-          <p>
-            Status:{' '}
-            <strong>{a.status === 'CONFIRMED' ? 'Confirmado' : 'Aguardando confirmação'}</strong>
-          </p>
           {a.status === 'SCHEDULED' && (
             <form action={confirmAppointment}>
               <input type="hidden" name="token" value={token} />
@@ -79,28 +104,43 @@ export default async function LinkDoCliente({ params, searchParams }: Props) {
             Política: é possível cancelar ou remarcar até {hours} h antes do horário.
           </p>
           {!canChange ? (
-            <p>O prazo para alterar já passou. Fale diretamente com {pro.name}.</p>
+            <div className="note">
+              <Icon name="info" />
+              <span>O prazo para alterar já passou. Fale diretamente com {pro.name}.</span>
+            </div>
           ) : cancelar ? (
-            <form action={cancelAppointment}>
+            <form action={cancelAppointment} className="card pad">
               <input type="hidden" name="token" value={token} />
-              <p role="alert">Tem certeza que deseja cancelar este agendamento?</p>
-              <button type="submit">Sim, cancelar</button>
-              <p>
-                <Link href={`/c/${token}`}>Voltar</Link>
+              <p role="alert" style={{ margin: 0, fontWeight: 700 }}>
+                Tem certeza que deseja cancelar este agendamento?
               </p>
+              <button type="submit" style={{ background: 'var(--bad)' }}>
+                Sim, cancelar
+              </button>
+              <Link className="btn out" href={`/c/${token}`}>
+                Voltar
+              </Link>
             </form>
           ) : (
-            <p className="chips">
-              <Link className="chip" href={`/c/${token}/remarcar`}>
+            <div className="rows">
+              <Link href={`/c/${token}/remarcar`}>
+                <span className="ic">
+                  <Icon name="swap" />
+                </span>
                 Remarcar
+                <Icon name="right" />
               </Link>
-              <Link className="chip" href={`/c/${token}?cancelar=1`}>
+              <Link className="bad" href={`/c/${token}?cancelar=1`}>
+                <span className="ic">
+                  <Icon name="x" />
+                </span>
                 Cancelar
+                <Icon name="right" />
               </Link>
-            </p>
+            </div>
           )}
         </>
       )}
-    </main>
+    </Shell>
   );
 }

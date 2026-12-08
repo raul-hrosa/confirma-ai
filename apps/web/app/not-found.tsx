@@ -1,13 +1,14 @@
 import Link from 'next/link';
+import { Centered } from '@/components/shell';
 
 export default function NotFound() {
   return (
-    <main>
+    <Centered>
       <h1>Página não encontrada</h1>
       <p>Confira o endereço ou volte para o início.</p>
-      <p>
-        <Link href="/">Ir para o início</Link>
-      </p>
-    </main>
+      <Link className="btn" href="/">
+        Ir para o início
+      </Link>
+    </Centered>
   );
 }

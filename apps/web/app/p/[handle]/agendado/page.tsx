@@ -1,5 +1,7 @@
 import { notFound } from 'next/navigation';
 import { DateTime } from 'luxon';
+import { Icon } from '@/components/icons';
+import { Shell } from '@/components/shell';
 import { prisma } from '@/lib/db';
 import { getPublicProfessional } from '@/lib/public';
 import { hashToken } from '@/lib/tokens';
@@ -26,18 +28,36 @@ export default async function Agendado({ params, searchParams }: Props) {
     .toFormat("cccc, dd/MM 'às' HH:mm");
 
   return (
-    <main>
-      <h1>Agendado!</h1>
-      <p role="status">
-        <strong>{appointment.service.name}</strong> com {pro.name}
-        <br />
-        {when}
-      </p>
-      <p>
-        Guarde este link: é por ele que você confirma, cancela ou remarca o horário.
-        <br />
-        <a href={`/c/${t}`}>{`/c/${t}`}</a>
-      </p>
-    </main>
+    <Shell title="Horário reservado" proName={pro.name}>
+      <div className="done" role="status">
+        <div className="check-big">
+          <Icon name="check" />
+        </div>
+        <h1 style={{ margin: 0 }}>Agendado!</h1>
+      </div>
+      <div className="card det" style={{ marginTop: '1rem' }}>
+        <div>
+          <Icon name="calendar" />
+          <span>
+            <b>{when}</b>
+            <span>{appointment.service.name}</span>
+          </span>
+        </div>
+        <div>
+          <Icon name="user" />
+          <span>
+            <b>{pro.name}</b>
+          </span>
+        </div>
+      </div>
+      <div className="note">
+        <Icon name="link" />
+        <span>Guarde este link: é por ele que você confirma, cancela ou remarca o horário.</span>
+      </div>
+      <a className="btn" href={`/c/${t}`}>
+        <Icon name="link" />
+        Gerenciar meu agendamento
+      </a>
+    </Shell>
   );
 }

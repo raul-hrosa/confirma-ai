@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { DateTime } from 'luxon';
 import { bookAppointment } from '@/app/actions/public';
+import { Icon } from '@/components/icons';
+import { Shell } from '@/components/shell';
 import { prisma } from '@/lib/db';
 import { getPublicProfessional } from '@/lib/public';
 
@@ -30,13 +32,19 @@ export default async function Confirmar({ params, searchParams }: Props) {
   const when = start.setLocale('pt-BR').toFormat("cccc, dd/MM 'às' HH:mm");
 
   return (
-    <main>
-      <h1>Confirmar agendamento</h1>
-      <p>
-        <strong>{service.name}</strong> com {pro.name}
-        <br />
-        {when}
-      </p>
+    <Shell title="Confirmar agendamento" subtitle="Falta pouco para reservar." proName={pro.name}>
+      <div className="card sum">
+        <div className="leaf">
+          <small>{start.setLocale('pt-BR').toFormat('LLL')}</small>
+          <b>{start.toFormat('dd')}</b>
+        </div>
+        <div>
+          <b className="t">{service.name}</b>
+          <span>{when}</span>
+          <br />
+          <span>com {pro.name}</span>
+        </div>
+      </div>
       <form action={bookAppointment}>
         {erro && (
           <p className="error" role="alert">
@@ -68,9 +76,10 @@ export default async function Confirmar({ params, searchParams }: Props) {
         </p>
         <button type="submit">Confirmar agendamento</button>
       </form>
-      <p>
-        <Link href={`/p/${pro.handle}?servico=${service.id}`}>Escolher outro horário</Link>
-      </p>
-    </main>
+      <Link className="btn out" href={`/p/${pro.handle}?servico=${service.id}`}>
+        <Icon name="left" />
+        Escolher outro horário
+      </Link>
+    </Shell>
   );
 }

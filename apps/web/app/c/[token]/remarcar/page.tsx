@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
-import { DateTime } from 'luxon';
 import { rescheduleAppointment } from '@/app/actions/cliente';
 import { describeLink, findByToken } from '@/lib/appointment-link';
+import { Icon } from '@/components/icons';
+import { Shell } from '@/components/shell';
+import { DayStrip, TimeGroups } from '@/components/slots';
 import { listFreeSlotsByDay } from '@/lib/booking';
 
 type Props = {
@@ -24,56 +26,53 @@ export default async function Remarcar({ params, searchParams }: Props) {
   const days = [...byDay.keys()];
   const selected = dia && byDay.has(dia) ? dia : undefined;
   const times = selected ? (byDay.get(selected) ?? []) : [];
-  const label = (k: string) =>
-    DateTime.fromISO(k, { zone: pro.timezone }).setLocale('pt-BR').toFormat('ccc, dd/MM');
 
   return (
-    <main>
-      <h1>Remarcar</h1>
+    <Shell title="Remarcar" subtitle={`${a.service.name} com ${pro.name}`} proName={pro.name}>
       {erro === 'ocupado' && (
         <p className="error" role="alert">
           Esse horário não está mais disponível. Escolha outro.
         </p>
       )}
-      <h2>Escolha o dia</h2>
+      <h2>Escolha o novo horário</h2>
+      <p className="hint">O horário atual só muda quando você escolher um novo.</p>
       {days.length === 0 ? (
-        <p>Não há horários livres nos próximos dias.</p>
+        <p className="empty">Não há horários livres nos próximos dias.</p>
       ) : (
-        <div className="chips">
-          {days.map((d) => (
-            <Link
-              key={d}
-              className="chip"
-              href={`/c/${token}/remarcar?dia=${d}`}
-              aria-current={d === selected ? 'true' : undefined}
-            >
-              {label(d)}
-            </Link>
-          ))}
-        </div>
+        <DayStrip
+          days={days}
+          selected={selected}
+          zone={pro.timezone}
+          href={(d) => `/c/${token}/remarcar?dia=${d}`}
+        />
       )}
       {selected && (
-        <>
-          <h2>Escolha o horário</h2>
-          <form action={rescheduleAppointment} className="chips">
-            <input type="hidden" name="token" value={token} />
-            {times.map((t) => (
-              <button
-                key={t.toISOString()}
-                type="submit"
-                name="inicio"
-                value={t.toISOString()}
-                className="chip chipbtn"
-              >
-                {DateTime.fromJSDate(t, { zone: pro.timezone }).toFormat('HH:mm')}
-              </button>
-            ))}
-          </form>
-        </>
+        <TimeGroups
+          times={times}
+          zone={pro.timezone}
+          wrap={(children) => (
+            <form action={rescheduleAppointment}>
+              <input type="hidden" name="token" value={token} />
+              {children}
+            </form>
+          )}
+          render={(t, label) => (
+            <button
+              key={t.toISOString()}
+              type="submit"
+              name="inicio"
+              value={t.toISOString()}
+              className="tm"
+            >
+              {label}
+            </button>
+          )}
+        />
       )}
-      <p>
-        <Link href={`/c/${token}`}>Voltar</Link>
-      </p>
-    </main>
+      <Link className="btn out" href={`/c/${token}`}>
+        <Icon name="left" />
+        Voltar
+      </Link>
+    </Shell>
   );
 }

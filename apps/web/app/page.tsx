@@ -1,16 +1,20 @@
 import Link from 'next/link';
+import { Centered } from '@/components/shell';
 
 export default function Home() {
   return (
-    <main>
-      <h1>Agenda</h1>
+    <Centered>
+      <h1>Seu link de agendamento, com confirmação no WhatsApp</h1>
       <p>
-        Um link de agendamento para a sua bio do Instagram e do WhatsApp. Seus clientes escolhem o
-        horário e confirmam a presença sem troca de mensagens.
+        Coloque um link na bio do Instagram e do WhatsApp. Seus clientes escolhem o horário e
+        confirmam a presença sem troca de mensagens.
       </p>
-      <p>
-        <Link href="/cadastro">Criar minha agenda</Link> · <Link href="/entrar">Entrar</Link>
-      </p>
-    </main>
+      <Link className="btn" href="/cadastro">
+        Criar minha agenda
+      </Link>
+      <Link className="btn out" href="/entrar">
+        Entrar
+      </Link>
+    </Centered>
   );
 }

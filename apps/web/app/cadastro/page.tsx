@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Centered } from '@/components/shell';
 import { signUp } from '@/app/actions/auth';
 
 const ERRORS: Record<string, string> = {
@@ -16,7 +17,7 @@ export default async function Cadastro({
 }) {
   const { enviado, erro } = await searchParams;
   return (
-    <main>
+    <Centered>
       <h1>Criar minha agenda</h1>
       {enviado ? (
         <p className="ok" role="status">
@@ -53,6 +54,6 @@ export default async function Cadastro({
       <p className="hint">
         Já tem conta? <Link href="/entrar">Entrar</Link>
       </p>
-    </main>
+    </Centered>
   );
 }

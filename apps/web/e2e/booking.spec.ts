@@ -89,14 +89,14 @@ test('client books, professional sees it, client confirms and cancels', async ({
   await clientPage.getByRole('button', { name: 'Confirmar presença' }).click();
   await expect(clientPage.getByText('Presença confirmada')).toBeVisible();
   await proPage.reload();
-  await expect(proPage.getByText('Confirmado')).toBeVisible();
+  await expect(proPage.getByText('Confirmado', { exact: true })).toBeVisible();
 
   // 5. The client cancels; the professional sees it and the slot is free again.
   await clientPage.getByRole('link', { name: 'Cancelar' }).click();
   await clientPage.getByRole('button', { name: 'Sim, cancelar' }).click();
   await expect(clientPage.getByText('Agendamento cancelado')).toBeVisible();
   await proPage.reload();
-  await expect(proPage.getByText('Cancelado')).toBeVisible();
+  await expect(proPage.getByText('Cancelado', { exact: true })).toBeVisible();
   await page.goto(`/p/${handle}?servico=${serviceId}&dia=${dayKey}`);
   await expect(page.getByRole('link', { name: '10:00' })).toBeVisible();
 });
