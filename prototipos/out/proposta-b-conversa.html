@@ -159,6 +159,7 @@ const S = {
   linkMode: 'main', // main | cancel | remarcar
   rDay: null,
   painelDay: DAYS[0].key,
+  ptab: 'agenda',
   sheet: null, // id do atendimento com a mensagem de lembrete aberta
   toast: '',
 };
@@ -207,6 +208,8 @@ const ACTIONS = {
   pday: (k) => go({ painelDay: k, sheet: null }),
   reminder: (id) => go({ sheet: id }),
   closesheet: () => go({ sheet: null }),
+  ptab: (t) => go({ ptab: t, sheet: null }),
+  copylink: () => toast('Link copiado: confirma.app/' + PRO.handle),
   openwa: () => { S.sheet = null; toast('Abriria o WhatsApp com a mensagem pronta.'); },
   mark: (id) => { const a = id === 'me' ? S.booked : null; if (a) a.status = 'confirmed'; else { for (const k in SEED) SEED[k].forEach((x) => { if (x.id === id) x.status = 'confirmed'; }); } toast('Marcado como confirmado.'); },
 };

@@ -1,0 +1,508 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirma, proposta D</title>
+<meta name="claude:search" content="Protótipo navegável do app Confirma, agendamento para profissionais autônomos, com visual de app financeiro brasileiro: cor de marca forte, cantos arredondados e ícones. Inclui a página de agendamento do cliente, o painel Meus horários do cliente, a tela de confirmar, remarcar e cancelar, e o painel da profissional, com três opções de cor da marca.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Direção: app brasileiro de confiança. Uma cor de marca forte, superfícies brancas arredondadas, texto direto. */
+:root,[data-theme=esmeralda]{--brand:#0A7D5C;--brand-d:#064D38;--soft:#E3F4EC;--ink:#0F1F1A;--bg:#F2F5F3;--ring:rgba(10,125,92,.28)}
+[data-theme=azul]{--brand:#1F4FD8;--brand-d:#112E86;--soft:#E6ECFD;--ink:#0E1630;--bg:#F1F3F9;--ring:rgba(31,79,216,.28)}
+[data-theme=violeta]{--brand:#6A35D6;--brand-d:#3F1D96;--soft:#EFE8FC;--ink:#1A1030;--bg:#F5F2FA;--ring:rgba(106,53,214,.28)}
+:root{
+  --white:#fff;--muted:#5C6670;--line:#E3E7E5;--wait:#9A5A00;--wait-bg:#FFF1D2;--bad:#C62828;--bad-bg:#FDEBEA;--ok:#0B7A4B;--ok-bg:#DDF3E7;
+  --font:'Plus Jakarta Sans',system-ui,sans-serif;--r:20px;
+  --shadow:0 1px 2px rgba(16,24,20,.06),0 6px 20px rgba(16,24,20,.07);
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#DCE1DE;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+svg{width:1em;height:1em;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:0 0 auto}
+.stage{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:12px;padding:14px 0}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin:0 10px}
+.seg{display:flex;background:#fff;border-radius:999px;padding:4px;box-shadow:var(--shadow)}
+.seg button{border:0;background:none;border-radius:999px;padding:8px 14px;font-weight:700;font-size:13.5px;color:var(--muted);display:flex;align-items:center;gap:7px}
+.seg button[aria-pressed=true]{background:var(--brand);color:#fff}
+.sw{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.25)}
+.phone{width:390px;max-width:100%;height:812px;max-height:calc(100vh - 100px);min-height:580px;background:var(--bg);border-radius:38px;overflow:hidden;position:relative;display:flex;flex-direction:column;border:9px solid #111;box-shadow:0 18px 50px rgba(12,24,18,.3)}
+@media (max-width:480px){.phone{border:0;border-radius:0;max-height:none;height:calc(100vh - 100px);box-shadow:none}}
+.scroll{flex:1;overflow-y:auto;position:relative}
+.hero{background:var(--brand);color:#fff;padding:22px 22px 70px;position:relative;overflow:hidden}
+.hero::before,.hero::after{content:"";position:absolute;border-radius:50%;background:rgba(255,255,255,.08)}
+.hero::before{width:230px;height:230px;right:-70px;top:-90px}
+.hero::after{width:150px;height:150px;left:-60px;bottom:-70px;background:rgba(0,0,0,.08)}
+.hero>*{position:relative;z-index:1}
+.brandrow{display:flex;align-items:center;justify-content:space-between;margin-bottom:18px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:18px;letter-spacing:-.02em}
+.logo i{width:28px;height:28px;border-radius:9px;background:#fff;color:var(--brand);display:grid;place-items:center;font-size:17px}
+.pro{display:flex;gap:14px;align-items:center}
+.av{border-radius:50%;display:grid;place-items:center;font-weight:800;flex:0 0 auto;background:var(--soft);color:var(--brand-d)}
+.av.xl{width:76px;height:76px;font-size:27px;border:4px solid rgba(255,255,255,.55)}
+.av.sm{width:42px;height:42px;font-size:15px}
+.pro h1{margin:0;font-size:23px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.pro p{margin:3px 0 0;opacity:.92;font-size:14.5px}
+.facts{display:flex;gap:14px;margin-top:14px;font-size:13.5px;opacity:.95;flex-wrap:wrap}
+.facts span{display:flex;align-items:center;gap:6px}
+.sheetwrap{background:var(--bg);border-radius:28px 28px 0 0;margin-top:-34px;position:relative;z-index:2;padding:22px 18px 120px;min-height:430px}
+.prog{display:flex;gap:6px;margin-bottom:16px}
+.prog i{flex:1;height:5px;border-radius:9px;background:var(--line)}
+.prog i.on{background:var(--brand)}
+h2{margin:0 0 4px;font-size:21px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.sub{margin:0 0 16px;color:var(--muted);font-size:14.5px}
+.card{background:#fff;border-radius:var(--r);box-shadow:var(--shadow)}
+.svc{display:flex;align-items:center;gap:14px;width:100%;text-align:left;border:2px solid transparent;background:#fff;border-radius:var(--r);padding:14px;margin-bottom:10px;box-shadow:var(--shadow);min-height:76px}
+.svc:hover{border-color:var(--brand)}
+.svc .ic{width:46px;height:46px;border-radius:14px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-size:23px}
+.svc b{display:block;font-size:16.5px;font-weight:700}
+.svc span{color:var(--muted);font-size:13.5px}
+.svc .pr{margin-left:auto;text-align:right;font-weight:800;font-size:15.5px;color:var(--ink)}
+.svc .pr svg{color:var(--muted);font-size:18px;display:block;margin:3px 0 0 auto}
+.mon{display:flex;justify-content:space-between;align-items:baseline;margin:6px 2px 10px}
+.mon b{font-size:15.5px}
+.cap{display:inline-block}.cap::first-letter{text-transform:uppercase}
+.mon span{color:var(--muted);font-size:13px}
+.strip{display:flex;gap:8px;overflow-x:auto;margin:0 -18px;padding:2px 18px 12px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.dc{flex:0 0 auto;width:60px;background:#fff;border:2px solid transparent;border-radius:18px;padding:10px 0 9px;text-align:center;box-shadow:var(--shadow);line-height:1.1}
+.dc small{display:block;font-size:12.5px;font-weight:600;color:var(--muted);text-transform:capitalize}
+.dc b{display:block;font-size:22px;font-weight:800;margin-top:3px}
+.dc[aria-pressed=true]{background:var(--brand);color:#fff}
+.dc[aria-pressed=true] small{color:rgba(255,255,255,.85)}
+.grp{display:flex;align-items:center;gap:8px;margin:14px 2px 8px;font-weight:700;font-size:14px;color:var(--muted)}
+.times{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tm{background:#fff;border:2px solid var(--line);border-radius:14px;padding:12px 0;font-weight:700;font-size:16px;min-height:48px}
+.tm:hover{border-color:var(--brand);color:var(--brand)}
+.tm[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.empty{background:#fff;border-radius:var(--r);padding:18px;text-align:center;color:var(--muted);box-shadow:var(--shadow)}
+.sumcard{display:flex;gap:14px;align-items:center;padding:14px;margin-bottom:16px}
+.leaf{width:58px;border-radius:14px;overflow:hidden;text-align:center;flex:0 0 auto;border:1.5px solid var(--line);background:#fff}
+.leaf small{display:block;background:var(--brand);color:#fff;font-size:11.5px;font-weight:700;padding:2px 0;text-transform:uppercase;letter-spacing:.04em}
+.leaf b{display:block;font-size:24px;font-weight:800;line-height:1.35}
+.leaf.past small{background:#8A949C}
+.sumcard b.t{display:block;font-size:16.5px}
+.sumcard span{color:var(--muted);font-size:13.5px}
+label.f{display:block;font-weight:700;font-size:14px;margin:14px 2px 6px}
+.in{display:flex;align-items:center;gap:10px;background:#fff;border:2px solid var(--line);border-radius:16px;padding:0 14px;min-height:54px}
+.in:focus-within{border-color:var(--brand);box-shadow:0 0 0 4px var(--ring)}
+.in svg{color:var(--muted);font-size:19px}
+.in input{border:0;outline:0;background:none;font:inherit;font-size:16.5px;font-weight:500;width:100%;padding:14px 0;color:var(--ink)}
+.in .pre{font-weight:700;color:var(--muted);padding-right:10px;border-right:2px solid var(--line)}
+.opt{display:flex;gap:12px;align-items:flex-start;background:#fff;border-radius:16px;padding:14px;margin-top:16px;box-shadow:var(--shadow)}
+.opt .tx{flex:1;font-size:14.5px;font-weight:600}
+.opt .tx span{display:block;color:var(--muted);font-weight:500;font-size:13px;margin-top:2px}
+.tog{position:relative;width:48px;height:28px;flex:0 0 auto}
+.tog input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer;width:100%;height:100%}
+.tog i{position:absolute;inset:0;border-radius:99px;background:#C9CFCC;transition:background .15s}
+.tog i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.3);transition:transform .15s}
+.tog input:checked+i{background:var(--brand)}
+.tog input:checked+i::after{transform:translateX(20px)}
+.tog input:focus-visible+i{outline:3px solid var(--brand);outline-offset:2px}
+.bar{position:absolute;left:0;right:0;bottom:0;background:#fff;padding:12px 18px 18px;box-shadow:0 -6px 24px rgba(16,24,20,.09);z-index:5;border-radius:22px 22px 0 0}
+.btn{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;border:0;border-radius:999px;background:var(--brand);color:#fff;font-weight:800;font-size:16.5px;min-height:56px;padding:0 20px}
+.btn:hover{background:var(--brand-d)}
+.btn.sec{background:var(--soft);color:var(--brand-d)}
+.btn.out{background:#fff;color:var(--ink);border:2px solid var(--line)}
+.btn.bad{background:var(--bad)}
+.btn.ghost{background:none;color:var(--bad);min-height:48px}
+.btn svg{font-size:20px}
+.barsum{display:flex;justify-content:space-between;font-size:13.5px;color:var(--muted);margin:0 2px 8px;font-weight:600}
+.barsum b{color:var(--ink)}
+.back{display:inline-flex;align-items:center;gap:4px;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:7px 14px 7px 8px;font-weight:700;font-size:14px;min-height:40px}
+.done{text-align:center;padding-top:4px}
+.check{width:84px;height:84px;border-radius:50%;background:var(--ok-bg);color:var(--ok);display:grid;place-items:center;font-size:42px;margin:6px auto 14px;box-shadow:0 0 0 10px rgba(11,122,75,.08)}
+.det{padding:6px 16px;text-align:left}
+.det>div{display:flex;gap:14px;align-items:center;padding:13px 0;border-bottom:1px solid var(--line)}
+.det>div:last-child{border:0}
+.det svg{color:var(--brand);font-size:20px}
+.det b{display:block;font-size:15.5px}
+.det span{color:var(--muted);font-size:13px}
+.note{display:flex;gap:10px;background:var(--soft);color:var(--brand-d);border-radius:16px;padding:13px 14px;font-size:14px;font-weight:600;margin:14px 0;text-align:left}
+.note svg{font-size:20px;margin-top:1px}
+.badge{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:4px 11px;font-size:12.5px;font-weight:800}
+.badge.ok{background:var(--ok-bg);color:var(--ok)} .badge.wait{background:var(--wait-bg);color:var(--wait)} .badge.no{background:var(--bad-bg);color:var(--bad)} .badge.gray{background:#ECEFF0;color:#4A545B}
+.badge svg{font-size:13px}
+.list .li{display:flex;align-items:center;gap:14px;padding:15px 16px;border-bottom:1px solid var(--line);width:100%;background:none;border-left:0;border-right:0;border-top:0;text-align:left;font-weight:700;font-size:15.5px;min-height:56px}
+.list .li:last-child{border-bottom:0}
+.list .li .ic{width:38px;height:38px;border-radius:12px;background:var(--soft);color:var(--brand);display:grid;place-items:center;font-size:19px}
+.list .li.bad .ic{background:var(--bad-bg);color:var(--bad)} .list .li.bad{color:var(--bad)}
+.list .li svg.ch{margin-left:auto;color:var(--muted);font-size:18px}
+.ls{color:var(--muted);font-weight:500;font-size:13px;display:block}
+/* painel da profissional */
+.phead{background:var(--brand);color:#fff;padding:20px 20px 64px;position:relative;overflow:hidden}
+.phead::before{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.08);right:-70px;top:-100px}
+.phead>*{position:relative}
+.hi{display:flex;align-items:center;gap:12px}
+.hi .av{background:#fff;color:var(--brand)}
+.hi small{display:block;opacity:.9;font-size:13.5px}
+.hi b{font-size:19px;font-weight:800;letter-spacing:-.01em}
+.linkpill{margin-left:auto;display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.18);border:0;color:#fff;border-radius:999px;padding:9px 13px;font-weight:700;font-size:13px;min-height:40px}
+.stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:-40px 18px 0;position:relative;z-index:3}
+.stat{background:#fff;border-radius:18px;padding:12px 12px 11px;box-shadow:var(--shadow)}
+.stat b{display:block;font-size:26px;font-weight:800;letter-spacing:-.03em;line-height:1}
+.stat span{font-size:12.5px;color:var(--muted);font-weight:600}
+.pbody{padding:16px 18px 110px}
+.pday{display:flex;align-items:baseline;justify-content:space-between;margin:6px 2px 10px}
+.pday b{font-size:17px}
+.pday span{font-size:13px;color:var(--muted)}
+.ev{display:grid;grid-template-columns:52px 1fr;gap:10px;margin-bottom:12px}
+.ev .t{font-weight:800;font-size:15.5px;padding-top:14px;color:var(--ink)}
+.ev .c{background:#fff;border-radius:var(--r);padding:14px;box-shadow:var(--shadow);border-left:5px solid var(--wait)}
+.ev .c.ok{border-left-color:var(--ok)} .ev .c.no{border-left-color:var(--bad);opacity:.8}
+.ev .top{display:flex;gap:12px;align-items:center}
+.ev .n{font-weight:800;font-size:16px;line-height:1.15}
+.ev .m{color:var(--muted);font-size:13px}
+.ev .acts{display:flex;gap:8px;margin-top:12px}
+.mini{display:flex;align-items:center;justify-content:center;gap:7px;flex:1;border:0;border-radius:999px;background:var(--brand);color:#fff;font-weight:700;font-size:14px;min-height:44px}
+.mini.sec{background:var(--soft);color:var(--brand-d)}
+.mini svg{font-size:17px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;background:#fff;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 8px 14px;box-shadow:0 -6px 24px rgba(16,24,20,.09);z-index:6}
+.tabbar.three{grid-template-columns:repeat(3,1fr)}
+.tabbar button{background:none;border:0;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11.5px;font-weight:700;color:var(--muted);padding:6px 0;min-height:52px}
+.tabbar svg{font-size:23px}
+.tabbar button[aria-current=page]{color:var(--brand)}
+.tabbar button[aria-current=page] svg{stroke-width:2.4}
+.page-h{padding:22px 20px 0}
+.page-h h2{font-size:24px}
+.cl{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.cl:last-child{border:0}
+.cl b{display:block;font-size:15.5px}
+.cl span{font-size:13px;color:var(--muted)}
+/* painel do cliente */
+.seg2{display:flex;background:#E4E9E6;border-radius:999px;padding:4px;margin:0 0 16px}
+.seg2 button{flex:1;border:0;background:none;border-radius:999px;padding:10px;font-weight:700;font-size:14.5px;color:var(--muted);min-height:44px}
+.seg2 button[aria-pressed=true]{background:#fff;color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.12)}
+.ap{padding:14px;margin-bottom:12px}
+.ap .top{display:flex;gap:14px;align-items:center}
+.ap .meta{flex:1;min-width:0}
+.ap .meta b{display:block;font-size:16.5px}
+.ap .meta span{color:var(--muted);font-size:13.5px}
+.ap .foot{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px}
+.ap .foot .mini{flex:0 0 auto;padding:0 16px}
+.prof{display:flex;gap:12px;align-items:center;padding:14px;margin-bottom:12px}
+.prof b{display:block}
+.prof span{color:var(--muted);font-size:13px}
+.scrim{position:absolute;inset:0;background:rgba(10,20,15,.5);z-index:30}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:28px 28px 0 0;padding:10px 20px 24px;z-index:40}
+.grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:0 auto 14px}
+.bubble{background:#DCF3E4;border-radius:16px 16px 4px 16px;padding:13px 14px;font-size:15px;white-space:pre-line;margin:12px 0 4px;margin-left:24px}
+.bubble small{display:block;text-align:right;color:#4F6B5B;font-size:12px;margin-top:4px}
+.toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--ink);color:#fff;padding:13px 16px;border-radius:16px;font-weight:600;font-size:14.5px;z-index:60;display:flex;gap:10px;align-items:center}
+.toast svg{color:#7EE2B0;font-size:19px}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
+</style>
+</head>
+<body data-theme="esmeralda">
+<div class="stage">
+  <div class="ctrl">
+    <div class="seg" id="tabs" role="group" aria-label="Escolha a tela"></div>
+    <div class="seg" id="themes" role="group" aria-label="Cor da marca"></div>
+  </div>
+  <main class="phone"><div class="scroll" id="app"></div><div id="fixed"></div><div id="over"></div></main>
+</div>
+<script>
+/* ===== Dados e estado compartilhados pelos 3 protótipos (dados fictícios) ===== */
+const PRO = { name: 'Camila Duarte', first: 'Camila', role: 'Personal trainer', handle: 'camila.treina' };
+const SERVICES = [
+  { id: 's1', name: 'Treino individual', min: 50, price: 120 },
+  { id: 's2', name: 'Avaliação física', min: 30, price: 80 },
+  { id: 's3', name: 'Aula experimental', min: 40, price: 0 },
+];
+const WD = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+const WDL = ['domingo', 'segunda-feira', 'terça-feira', 'quarta-feira', 'quinta-feira', 'sexta-feira', 'sábado'];
+const MON = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const MONL = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+const BASE_TIMES = ['07:00', '08:00', '09:00', '10:00', '11:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+const pad = (n) => String(n).padStart(2, '0');
+const keyOf = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+function hash(s) { let h = 7; for (const c of s) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; }
+
+function buildDays() {
+  const out = [];
+  const d = new Date(); d.setHours(12, 0, 0, 0);
+  while (out.length < 9) {
+    d.setDate(d.getDate() + 1);
+    if (d.getDay() === 0) continue; // sem domingo
+    const key = keyOf(d);
+    let times = d.getDay() === 6 ? BASE_TIMES.slice(0, 4) : BASE_TIMES;
+    let slots = times.map((t) => ({ t, taken: hash(key + t) % 100 < 38 }));
+    if (slots.filter((s) => !s.taken).length < 3) slots = slots.map((s, i) => ({ ...s, taken: i % 3 === 1 }));
+    out.push({ key, wd: WD[d.getDay()], wdl: WDL[d.getDay()], d: d.getDate(), m: MON[d.getMonth()], ml: MONL[d.getMonth()], slots });
+  }
+  return out;
+}
+const DAYS = buildDays();
+const dayByKey = (k) => DAYS.find((x) => x.key === k);
+const svcById = (id) => SERVICES.find((s) => s.id === id);
+const brl = (n) => (n === 0 ? 'Grátis' : 'R$ ' + n.toFixed(0).replace('.', ',') + ',00');
+const endTime = (t, min) => { const [h, m] = t.split(':').map(Number); const e = h * 60 + m + min; return `${pad(Math.floor(e / 60))}:${pad(e % 60)}`; };
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const shortDate = (day) => `${pad(day.d)}/${pad(MON.indexOf(day.m) + 1)}`;
+
+/* Atendimentos de exemplo na agenda da profissional */
+const SEED = {};
+SEED[DAYS[0].key] = [
+  { id: 'a1', t: '08:00', name: 'Marina Alves', svc: 's1', status: 'confirmed', phone: '(11) 91234-0011' },
+  { id: 'a2', t: '10:00', name: 'Rafael Costa', svc: 's2', status: 'scheduled', phone: '(11) 98888-2210' },
+  { id: 'a3', t: '17:00', name: 'Letícia Prado', svc: 's1', status: 'scheduled', phone: '(21) 97777-3302' },
+];
+SEED[DAYS[1].key] = [
+  { id: 'a4', t: '09:00', name: 'Bruno Teixeira', svc: 's1', status: 'confirmed', phone: '(11) 95555-8890' },
+  { id: 'a5', t: '18:00', name: 'Paula Mendes', svc: 's3', status: 'scheduled', phone: '(11) 94444-1100' },
+];
+SEED[DAYS[2].key] = [{ id: 'a6', t: '07:00', name: 'Diego Ramos', svc: 's1', status: 'scheduled', phone: '(11) 93333-7765' }];
+
+/* Estado */
+const S = {
+  view: 'cliente', // cliente | link | painel
+  step: 0, // 0 serviço, 1 dia, 2 horário, 3 dados, 4 pronto
+  svc: null, day: null, time: null,
+  name: '', phone: '', consent: true,
+  // agendamento usado nas telas "link do cliente" e "painel"
+  booked: { id: 'me', name: 'Juliana', phone: '(11) 91234-5678', svc: 's1', day: DAYS[0].key, t: '09:00', status: 'scheduled', demo: true },
+  linkMode: 'main', // main | cancel | remarcar
+  rDay: null,
+  painelDay: DAYS[0].key,
+  ptab: 'agenda',
+  sheet: null, // id do atendimento com a mensagem de lembrete aberta
+  toast: '',
+};
+
+function slotsOf(dayKey) { return (dayByKey(dayKey) || { slots: [] }).slots; }
+function appointmentsOf(dayKey) {
+  const list = [...(SEED[dayKey] || [])];
+  const b = S.booked;
+  if (b && b.day === dayKey) list.push({ id: b.id, t: b.t, name: b.name, svc: b.svc, status: b.status, phone: b.phone, mine: true });
+  return list.sort((a, b2) => a.t.localeCompare(b2.t));
+}
+function reminderText(a, dayKey) {
+  const day = dayByKey(dayKey);
+  const first = a.name.split(' ')[0];
+  return `Olá, ${first}! Lembrando do seu horário com ${PRO.name} em ${shortDate(day)}/${new Date().getFullYear()} às ${a.t}.\nConfirme ou cancele aqui: agenda.app/c/x7Kq2mP9vL`;
+}
+
+let _render = () => {};
+function setRender(fn) { _render = fn; }
+function go(patch) { Object.assign(S, patch); _render(); }
+let _toastTimer;
+function toast(msg) { S.toast = msg; _render(); clearTimeout(_toastTimer); _toastTimer = setTimeout(() => { S.toast = ''; _render(); }, 2600); }
+
+const ACTIONS = {
+  view: (v) => go({ view: v, linkMode: 'main', sheet: null }),
+  svc: (id) => go({ svc: id, step: 1, day: null, time: null }),
+  day: (k) => go({ day: k, time: null, step: 2 }),
+  time: (t) => go({ time: t, step: 3 }),
+  back: () => go({ step: Math.max(0, S.step - 1) }),
+  step: (n) => go({ step: Number(n) }),
+  book: () => {
+    if (S.name.trim().length < 2 || S.phone.replace(/\D/g, '').length < 10) { toast('Informe seu nome e o WhatsApp com DDD.'); return; }
+    S.booked = { id: 'me', name: S.name.trim(), phone: S.phone, svc: S.svc, day: S.day, t: S.time, status: 'scheduled' };
+    S.painelDay = S.day;
+    go({ step: 4, linkMode: 'main' });
+  },
+  again: () => go({ step: 0, svc: null, day: null, time: null }),
+  openlink: () => go({ view: 'link', linkMode: 'main' }),
+  confirm: () => { S.booked.status = 'confirmed'; toast('Presença confirmada. Até lá!'); },
+  askcancel: () => go({ linkMode: 'cancel' }),
+  docancel: () => { S.booked.status = 'cancelled'; go({ linkMode: 'main' }); toast('Agendamento cancelado.'); },
+  keep: () => go({ linkMode: 'main' }),
+  remarcar: () => go({ linkMode: 'remarcar', rDay: null }),
+  rday: (k) => go({ rDay: k }),
+  rtime: (t) => { S.booked.day = S.rDay; S.booked.t = t; S.booked.status = 'scheduled'; S.painelDay = S.rDay; go({ linkMode: 'main' }); toast('Horário remarcado. Confirme sua presença.'); },
+  pday: (k) => go({ painelDay: k, sheet: null }),
+  reminder: (id) => go({ sheet: id }),
+  closesheet: () => go({ sheet: null }),
+  ptab: (t) => go({ ptab: t, sheet: null }),
+  copylink: () => toast('Link copiado: confirma.app/' + PRO.handle),
+  openwa: () => { S.sheet = null; toast('Abriria o WhatsApp com a mensagem pronta.'); },
+  mark: (id) => { const a = id === 'me' ? S.booked : null; if (a) a.status = 'confirmed'; else { for (const k in SEED) SEED[k].forEach((x) => { if (x.id === id) x.status = 'confirmed'; }); } toast('Marcado como confirmado.'); },
+};
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  e.preventDefault();
+  const fn = ACTIONS[el.dataset.act];
+  if (fn) fn(el.dataset.arg);
+});
+document.addEventListener('input', (e) => {
+  const f = e.target.dataset && e.target.dataset.field;
+  if (f) S[f] = e.target.type === 'checkbox' ? e.target.checked : e.target.value;
+});
+document.addEventListener('change', (e) => {
+  const f = e.target.dataset && e.target.dataset.field;
+  if (f && e.target.type === 'checkbox') S[f] = e.target.checked;
+});
+
+</script>
+<script>
+const $app = document.getElementById('app'), $tabs = document.getElementById('tabs'), $themes = document.getElementById('themes'), $over = document.getElementById('over'), $fixed = document.getElementById('fixed');
+let lastKey = '', theme = 'esmeralda', mtab = 'proximos';
+const TABS = [['cliente', 'Cliente agenda'], ['meus', 'Painel do cliente'], ['link', 'Link do cliente'], ['painel', 'Painel do profissional']];
+const THEMES = [['esmeralda', 'Esmeralda', '#0A7D5C'], ['azul', 'Azul', '#1F4FD8'], ['violeta', 'Violeta', '#6A35D6']];
+const P = {
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  pin: '<path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 0116 0z"/><circle cx="12" cy="10" r="3"/>',
+  check: '<path d="M20 6L9 17l-5-5"/>',
+  right: '<path d="M9 18l6-6-6-6"/>', left: '<path d="M15 18l-6-6 6-6"/>',
+  user: '<path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users: '<path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.9M16 3.1a4 4 0 010 7.8"/>',
+  chat: '<path d="M21 11.5a8.4 8.4 0 01-12.4 7.4L3 21l2.1-5.6A8.5 8.5 0 1121 11.5z"/>',
+  link: '<path d="M10 13a5 5 0 007.5.5l3-3a5 5 0 00-7-7l-1.7 1.7M14 11a5 5 0 00-7.5-.5l-3 3a5 5 0 007 7l1.7-1.7"/>',
+  zap: '<path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>', activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>', star: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  sliders: '<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',
+  info: '<circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/>',
+  x: '<path d="M18 6L6 18M6 6l12 12"/>', shield: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/>',
+  swap: '<path d="M17 1l4 4-4 4"/><path d="M3 11V9a4 4 0 014-4h14M7 23l-4-4 4-4"/><path d="M21 13v2a4 4 0 01-4 4H3"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>',
+  home: '<path d="M3 11l9-8 9 8v10a1 1 0 01-1 1h-5v-7H9v7H4a1 1 0 01-1-1z"/>',
+};
+const ic = (n, lbl) => `<svg viewBox="0 0 24 24" ${lbl ? `role="img" aria-label="${lbl}"` : 'aria-hidden="true"'}>${P[n]}</svg>`;
+const chev = ic('right').replace('<svg', '<svg class="ch"');
+const SVC_IC = { s1: 'zap', s2: 'activity', s3: 'star' };
+const initialsOf = (n) => n.split(' ').map((x) => x[0]).slice(0, 2).join('').toUpperCase();
+const stat = (b) => b.status === 'confirmed' ? `<span class="badge ok">${ic('check')} Confirmado</span>` : b.status === 'cancelled' ? `<span class="badge no">${ic('x')} Cancelado</span>` : b.status === 'done' ? `<span class="badge gray">${ic('check')} Realizado</span>` : `<span class="badge wait">${ic('clock')} Aguardando</span>`;
+const logo = `<div class="logo"><i>${ic('check')}</i>confirma</div>`;
+
+/* dados extras do painel do cliente */
+const EXTRA_UP = { id: 'x1', dayKey: DAYS[5].key, t: '08:00', svc: 's2', status: 'confirmed' };
+const PAST = [
+  { id: 'p1', label: ['nov', '18'], wdl: 'terça-feira', t: '09:00', svc: 's1', status: 'done' },
+  { id: 'p2', label: ['nov', '11'], wdl: 'terça-feira', t: '09:00', svc: 's1', status: 'done' },
+  { id: 'p3', label: ['nov', '04'], wdl: 'terça-feira', t: '18:00', svc: 's3', status: 'cancelled' },
+];
+
+function heroPro(extra) {
+  return `<div class="hero"><div class="brandrow">${logo}${extra || ''}</div>
+    <div class="pro"><div class="av xl">CD</div><div><h1>${PRO.name}</h1><p>${PRO.role}</p></div></div>
+    <div class="facts"><span>${ic('pin')} Pinheiros, São Paulo</span><span>${ic('clock')} Seg a sáb</span></div></div>`;
+}
+const progress = (n) => `<div class="prog" aria-hidden="true">${[0, 1, 2].map((i) => `<i class="${i < n ? 'on' : ''}"></i>`).join('')}</div>`;
+const strip = (act, sel) => `<div class="mon"><b class="cap">${DAYS[0].ml} de ${new Date().getFullYear()}</b><span>deslize para ver mais dias</span></div><div class="strip" role="group" aria-label="Dia">${DAYS.map((d) => `<button class="dc" data-act="${act}" data-arg="${d.key}" aria-pressed="${d.key === sel}"><small>${d.wd}</small><b>${d.d}</b></button>`).join('')}</div>`;
+function timeGroups(dayKey, act, sel) {
+  const free = slotsOf(dayKey).filter((s) => !s.taken);
+  if (!free.length) return `<div class="empty">Sem horários livres neste dia. Tente outro dia.</div>`;
+  const groups = [['Manhã', (h) => h < 12], ['Tarde', (h) => h >= 12 && h < 18], ['Noite', (h) => h >= 18]];
+  return groups.map(([name, f]) => { const items = free.filter((s) => f(Number(s.t.slice(0, 2)))); return items.length ? `<div class="grp">${ic('clock')}${name}</div><div class="times">${items.map((s) => `<button class="tm" data-act="${act}" data-arg="${s.t}" aria-pressed="${s.t === sel}">${s.t}</button>`).join('')}</div>` : ''; }).join('');
+}
+const leaf = (d, past) => `<div class="leaf ${past ? 'past' : ''}"><small>${d.m}</small><b>${d.d}</b></div>`;
+const head2 = (title, sub, left) => `<div class="hero" style="padding-bottom:62px"><div class="brandrow">${left || logo}${left ? logo : ''}</div><div class="pro"><div><h1 style="font-size:21px">${title}</h1><p>${sub}</p></div></div></div>`;
+
+function viewCliente() {
+  const back = `<button class="back" data-act="step" data-arg="${S.step === 3 ? 2 : 0}">${ic('left')} Voltar</button>`;
+  if (S.step === 0) return { body: `${heroPro()}<div class="sheetwrap">${progress(1)}<h2>O que você quer agendar?</h2><p class="sub">Escolha o serviço. Você confirma o horário em seguida.</p>
+    ${SERVICES.map((s) => `<button class="svc" data-act="svc" data-arg="${s.id}"><span class="ic">${ic(SVC_IC[s.id])}</span><span><b>${s.name}</b><span>${s.min} minutos</span></span><span class="pr">${brl(s.price)}${ic('right')}</span></button>`).join('')}
+    <div class="note">${ic('shield')}<span>Você confirma, remarca ou cancela pelo link que receber. Sem cadastro e sem senha.</span></div></div>` };
+  const svc = svcById(S.svc);
+  if (S.step === 1 || S.step === 2) { const d = S.day && dayByKey(S.day);
+    return { body: `<div class="hero" style="padding-bottom:62px"><div class="brandrow">${back}${logo}</div><div class="pro"><div class="av sm" style="width:52px;height:52px;font-size:19px">CD</div><div><h1 style="font-size:19px">${svc.name}</h1><p>${svc.min} min · ${brl(svc.price)} · ${PRO.first}</p></div></div></div>
+      <div class="sheetwrap" style="min-height:560px">${progress(2)}<h2>Quando fica bom para você?</h2><p class="sub">Escolha o dia e depois o horário.</p>${strip('day', S.day)}
+      ${S.step === 2 && d ? `<h2 class="cap" style="font-size:17px;margin-top:6px">${d.wdl}, ${d.d} de ${d.ml}</h2>${timeGroups(S.day, 'time', S.time)}` : ''}</div>` };
+  }
+  if (S.step === 3) { const d = dayByKey(S.day);
+    return { body: `<div class="hero" style="padding-bottom:62px"><div class="brandrow">${back}${logo}</div><div class="pro"><div><h1 style="font-size:21px">Seus dados</h1><p>Falta pouco para reservar.</p></div></div></div>
+      <div class="sheetwrap" style="min-height:560px">${progress(3)}
+      <div class="card sumcard">${leaf(d)}<div><b class="t">${svc.name}</b><span class="cap">${d.wdl}, às ${S.time}</span><br><span>com ${PRO.name}</span></div></div>
+      <label class="f" for="n">Seu nome</label><div class="in">${ic('user')}<input id="n" data-field="name" value="${esc(S.name)}" autocomplete="name" placeholder="Como podemos te chamar?"></div>
+      <label class="f" for="p">WhatsApp</label><div class="in"><span class="pre">+55</span><input id="p" type="tel" inputmode="tel" data-field="phone" value="${esc(S.phone)}" autocomplete="tel" placeholder="(11) 91234-5678"></div>
+      <div class="opt"><div class="tx">Receber lembrete no WhatsApp<span>Um aviso antes do horário, com o link para confirmar.</span></div><label class="tog"><input type="checkbox" data-field="consent" ${S.consent ? 'checked' : ''} aria-label="Receber lembrete no WhatsApp"><i></i></label></div>
+      <p class="sub" style="margin:14px 2px 0;font-size:13px">Guardamos só nome e telefone. Não envie informações de saúde.</p></div>`,
+      bar: `<div class="barsum"><span>${svc.name}</span><b>${brl(svc.price)}</b></div><button class="btn" data-act="book">${ic('check')} Confirmar agendamento</button>` };
+  }
+  const b = S.booked, d = dayByKey(b.day), s = svcById(b.svc);
+  return { body: `<div class="hero" style="padding-bottom:62px"><div class="brandrow">${logo}</div></div>
+    <div class="sheetwrap" style="min-height:640px"><div class="done"><div class="check">${ic('check')}</div><h2 style="font-size:25px">Horário reservado!</h2><p class="sub">${esc(b.name.split(' ')[0])}, enviamos os detalhes para o seu WhatsApp.</p></div>
+    <div class="card det"><div>${ic('calendar')}<span style="flex:1"><b class="cap">${d.wdl}, ${d.d} de ${d.ml}</b><span>às ${b.t} · ${s.min} min</span></span></div><div>${ic('user')}<span><b>${PRO.name}</b><span>${s.name}</span></span></div><div>${ic('pin')}<span><b>Pinheiros, São Paulo</b><span>Endereço enviado no lembrete</span></span></div></div>
+    <div class="note">${ic('chat')}<span>Você recebe um lembrete antes do horário. É só tocar para confirmar.</span></div></div>`,
+    bar: `<button class="btn" data-act="openlink">${ic('link')} Gerenciar meu agendamento</button><button class="btn ghost" style="color:var(--brand);min-height:46px;margin-top:4px" data-act="again">Agendar outro horário</button>` };
+}
+
+function viewMeus() {
+  const b = S.booked, d = dayByKey(b.day), s = svcById(b.svc), x = dayByKey(EXTRA_UP.dayKey), xs = svcById(EXTRA_UP.svc);
+  const nav = `<nav class="tabbar three" aria-label="Cliente"><button data-act="mtab" data-arg="proximos" ${mtab === 'proximos' ? 'aria-current="page"' : ''}>${ic('calendar')}Horários</button><button data-act="view" data-arg="cliente">${ic('plus')}Agendar</button><button data-act="toast" data-arg="Em breve: seus dados e privacidade.">${ic('user')}Perfil</button></nav>`;
+  const upcoming = (b.status === 'cancelled' ? '' : `<div class="card ap"><div class="top">${leaf(d)}<div class="meta"><b>${s.name}</b><span class="cap">${d.wdl}, às ${b.t}</span><br><span>com ${PRO.name}</span></div></div>
+      <div class="foot">${stat(b)}<button class="mini ${b.status === 'scheduled' ? '' : 'sec'}" data-act="openlink">${b.status === 'scheduled' ? 'Confirmar' : 'Gerenciar'}</button></div></div>`)
+    + `<div class="card ap"><div class="top">${leaf(x)}<div class="meta"><b>${xs.name}</b><span class="cap">${x.wdl}, às ${EXTRA_UP.t}</span><br><span>com ${PRO.name}</span></div></div><div class="foot">${stat(EXTRA_UP)}<button class="mini sec" data-act="toast" data-arg="Abriria o link deste agendamento.">Gerenciar</button></div></div>`;
+  const past = PAST.map((p) => `<div class="card ap" style="opacity:${p.status === 'cancelled' ? '.8' : '1'}"><div class="top"><div class="leaf past"><small>${p.label[0]}</small><b>${p.label[1]}</b></div><div class="meta"><b>${svcById(p.svc).name}</b><span class="cap">${p.wdl}, às ${p.t}</span></div></div><div class="foot">${stat(p)}<button class="mini sec" data-act="view" data-arg="cliente">Agendar de novo</button></div></div>`).join('');
+  const hasUp = b.status !== 'cancelled';
+  return { body: `<div class="hero" style="padding-bottom:62px"><div class="brandrow">${logo}</div><div class="pro"><div class="av xl" style="width:60px;height:60px;font-size:22px">${initialsOf(b.name)}</div><div><h1 style="font-size:21px">Olá, ${esc(b.name.split(' ')[0])}</h1><p>${esc(b.phone)}</p></div></div></div>
+    <div class="sheetwrap" style="min-height:560px"><div class="seg2" role="group" aria-label="Período"><button data-act="mtab" data-arg="proximos" aria-pressed="${mtab === 'proximos'}">Próximos</button><button data-act="mtab" data-arg="anteriores" aria-pressed="${mtab === 'anteriores'}">Anteriores</button></div>
+    ${mtab === 'proximos' ? `<h2 style="margin-bottom:12px">${hasUp ? '2 horários marcados' : '1 horário marcado'}</h2>${upcoming}` : `<h2 style="margin-bottom:12px">Seu histórico</h2>${past}`}
+    <div class="card prof"><div class="av sm">CD</div><div style="flex:1"><b>${PRO.name}</b><span>${PRO.role} · Pinheiros, SP</span></div><button class="mini sec" style="flex:0 0 auto;padding:0 16px" data-act="view" data-arg="cliente">Agendar</button></div>
+    <div class="note">${ic('shield')}<span>Seus dados ficam só com ${PRO.first}. Você pode pedir a exclusão quando quiser.</span></div></div>`, bar: nav };
+}
+
+function viewLink() {
+  const b = S.booked, d = dayByKey(b.day), s = svcById(b.svc);
+  if (S.linkMode === 'remarcar') return { body: `${head2('Remarcar', `${s.name} com ${PRO.first}`, `<button class="back" data-act="keep">${ic('left')} Voltar</button>`)}
+    <div class="sheetwrap" style="min-height:560px"><h2>Escolha o novo horário</h2><p class="sub">O horário atual só muda quando você escolher um novo.</p>${strip('rday', S.rDay)}${S.rDay ? timeGroups(S.rDay, 'rtime', null) : ''}</div>` };
+  const bar = b.status === 'cancelled' ? `<button class="btn" data-act="view" data-arg="cliente">${ic('plus')} Agendar novo horário</button>`
+    : b.status === 'scheduled' ? `<button class="btn" data-act="confirm">${ic('check')} Confirmar presença</button>` : `<div class="badge ok" style="width:100%;justify-content:center;padding:14px;font-size:15px">${ic('check')} Presença confirmada. Até lá!</div>`;
+  return { body: `<div class="hero" style="padding-bottom:62px"><div class="brandrow">${logo}${stat(b)}</div><div class="pro"><div class="av xl" style="width:60px;height:60px;font-size:22px">CD</div><div><h1 style="font-size:20px">Olá, ${esc(b.name.split(' ')[0])}</h1><p>Este é o seu horário com ${PRO.first}.</p></div></div></div>
+    <div class="sheetwrap" style="min-height:560px">
+    <div class="card sumcard" style="padding:16px">${leaf(d)}<div><b class="t" style="font-size:19px">${b.t}</b><span class="cap">${d.wdl}</span><br><span>${s.name} · ${s.min} min</span></div></div>
+    ${b.status === 'cancelled' ? `<div class="note" style="background:var(--bad-bg);color:var(--bad)">${ic('info')}<span>Este agendamento foi cancelado.</span></div>` : `
+    <div class="card list"><button class="li" data-act="remarcar"><span class="ic">${ic('swap')}</span>Remarcar horário${chev}</button><button class="li bad" data-act="askcancel"><span class="ic">${ic('x')}</span>Cancelar agendamento${chev}</button></div>
+    <div class="note" style="margin-top:16px">${ic('info')}<span>Você pode remarcar ou cancelar até 24 h antes do horário. Depois disso, fale direto com ${PRO.first}.</span></div>`}
+    </div>`, bar };
+}
+
+function viewPainel() {
+  const keys = DAYS.slice(0, 6).map((x) => x.key), d = dayByKey(S.painelDay), list = appointmentsOf(S.painelDay);
+  const tab = S.ptab;
+  const tabbar = `<nav class="tabbar" aria-label="Painel">${[['agenda', 'Agenda', 'calendar'], ['clientes', 'Clientes', 'users'], ['servicos', 'Serviços', 'list'], ['ajustes', 'Ajustes', 'sliders']].map(([k, l, i]) => `<button data-act="ptab" data-arg="${k}" ${tab === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</button>`).join('')}</nav>`;
+  if (tab === 'clientes') { const all = [...Object.values(SEED).flat(), ...(S.booked && !S.booked.demo ? [S.booked] : [])];
+    return { body: `<div class="page-h"><h2>Clientes</h2><p class="sub">Só guardamos nome e telefone.</p></div><div class="pbody" style="padding-top:0"><div class="card">${all.map((a) => `<div class="cl"><div class="av sm">${initialsOf(a.name)}</div><div><b>${esc(a.name)}</b><span>${a.phone}</span></div></div>`).join('')}</div></div>`, bar: tabbar }; }
+  if (tab === 'servicos') return { body: `<div class="page-h"><h2>Serviços</h2><p class="sub">O que seus clientes podem agendar.</p></div><div class="pbody" style="padding-top:0"><div class="card">${SERVICES.map((s) => `<div class="cl"><div class="av sm" style="border-radius:12px">${ic(SVC_IC[s.id])}</div><div style="flex:1"><b>${s.name}</b><span>${s.min} min</span></div><b>${brl(s.price)}</b></div>`).join('')}</div></div>`, bar: tabbar };
+  if (tab === 'ajustes') return { body: `<div class="page-h"><h2>Ajustes</h2></div><div class="pbody" style="padding-top:12px"><div class="card list"><div class="li"><span class="ic">${ic('link')}</span><span style="flex:1">Meu link<span class="ls">confirma.app/${PRO.handle}</span></span></div><div class="li"><span class="ic">${ic('clock')}</span><span style="flex:1">Cancelamento<span class="ls">Até 24 h antes</span></span></div><div class="li"><span class="ic">${ic('calendar')}</span><span style="flex:1">Horários de atendimento<span class="ls">Seg a sáb</span></span></div><div class="li"><span class="ic">${ic('shield')}</span><span style="flex:1">Privacidade e dados<span class="ls">Excluir dados de clientes</span></span></div></div></div>`, bar: tabbar };
+  const n = list.filter((a) => a.status !== 'cancelled').length, pend = list.filter((a) => a.status === 'scheduled').length, conf = list.filter((a) => a.status === 'confirmed').length;
+  const events = list.length === 0 ? `<div class="empty">Nenhum atendimento neste dia.<br>Compartilhe seu link para receber agendamentos.</div>` : list.map((a) => {
+    const cls = a.status === 'confirmed' ? 'ok' : a.status === 'cancelled' ? 'no' : '';
+    return `<div class="ev"><div class="t">${a.t}</div><div class="c ${cls}"><div class="top"><div class="av sm">${initialsOf(a.name)}</div><div style="flex:1;min-width:0"><div class="n">${esc(a.name)} ${a.mine && !a.demo ? '<span class="badge ok" style="margin-left:4px">Novo</span>' : ''}</div><div class="m">${svcById(a.svc).name} · ${svcById(a.svc).min} min</div></div></div>
+      <div style="margin-top:10px">${stat(a)}</div>${a.status === 'cancelled' ? '' : `<div class="acts"><button class="mini" data-act="reminder" data-arg="${a.id}">${ic('chat')} Lembrete</button>${a.status === 'scheduled' ? `<button class="mini sec" data-act="mark" data-arg="${a.id}">${ic('check')} Confirmar</button>` : ''}</div>`}</div></div>`;
+  }).join('');
+  return { body: `<div class="phead"><div class="hi"><div class="av sm" style="width:46px;height:46px">CD</div><div><small>Bom dia,</small><b>${PRO.first}</b></div><button class="linkpill" data-act="copylink">${ic('link')} Meu link</button></div></div>
+    <div class="stats"><div class="stat"><b>${n}</b><span>no dia</span></div><div class="stat"><b>${conf}</b><span>confirmados</span></div><div class="stat"><b>${pend}</b><span>a confirmar</span></div></div>
+    <div class="pbody"><div class="strip" role="group" aria-label="Dia" style="margin-top:4px">${keys.map((k) => { const x = dayByKey(k); return `<button class="dc" style="width:56px" data-act="pday" data-arg="${k}" aria-pressed="${k === S.painelDay}"><small>${x.wd}</small><b>${x.d}</b></button>`; }).join('')}</div>
+    <div class="pday"><b class="cap">${d.wdl}, ${d.d} de ${d.ml}</b><span>${n} atendimento${n === 1 ? '' : 's'}</span></div>${events}</div>`, bar: tabbar };
+}
+
+function overlay() {
+  const list = appointmentsOf(S.painelDay);
+  const a = S.view === 'painel' && S.sheet ? list.find((x) => x.id === S.sheet) : null;
+  let h = '';
+  if (a) h += `<div class="scrim" data-act="closesheet"></div><div class="sheet" role="dialog" aria-label="Lembrete"><div class="grab"></div><h2>Lembrete para ${esc(a.name.split(' ')[0])}</h2><p class="sub" style="margin-bottom:0">A mensagem abre no seu WhatsApp, pronta para enviar.</p><div class="bubble">${esc(reminderText(a, S.painelDay))}<small>agora</small></div><button class="btn" style="margin-top:14px" data-act="openwa">${ic('chat')} Abrir no WhatsApp</button><button class="btn ghost" style="color:var(--muted)" data-act="closesheet">Fechar</button></div>`;
+  if (S.view === 'link' && S.linkMode === 'cancel') h += `<div class="scrim" data-act="keep"></div><div class="sheet" role="dialog" aria-label="Cancelar"><div class="grab"></div><h2>Cancelar este horário?</h2><p class="sub">Você pode cancelar até 24 h antes do horário. Depois disso, fale direto com ${PRO.first}.</p><button class="btn bad" data-act="docancel">Sim, cancelar agendamento</button><button class="btn out" style="margin-top:8px" data-act="keep">Manter horário</button></div>`;
+  if (S.toast) h += `<div class="toast" role="status">${ic('check')}${esc(S.toast)}</div>`;
+  return h;
+}
+
+function render() {
+  const key = `${S.view}|${S.step}|${S.linkMode}|${S.ptab}|${mtab}|${S.view === 'painel' ? S.painelDay : ''}`;
+  const keepTop = key === lastKey ? $app.scrollTop : 0; lastKey = key;
+  document.body.dataset.theme = theme;
+  $tabs.innerHTML = TABS.map(([k, l]) => `<button data-act="view" data-arg="${k}" aria-pressed="${S.view === k}">${l}</button>`).join('');
+  $themes.innerHTML = THEMES.map(([k, l, c]) => `<button data-act="theme" data-arg="${k}" aria-pressed="${theme === k}"><span class="sw" style="background:${c}"></span>${l}</button>`).join('');
+  const v = S.view === 'cliente' ? viewCliente() : S.view === 'meus' ? viewMeus() : S.view === 'link' ? viewLink() : viewPainel();
+  $app.innerHTML = v.body;
+  $fixed.innerHTML = v.bar ? (v.bar.startsWith('<nav') ? v.bar : `<div class="bar">${v.bar}</div>`) : '';
+  $over.innerHTML = overlay();
+  $app.scrollTop = keepTop;
+}
+ACTIONS.theme = (t) => { theme = t; render(); };
+ACTIONS.mtab = (t) => { mtab = t; render(); };
+ACTIONS.toast = (m) => toast(m);
+ACTIONS.back = () => go({ step: Math.max(0, S.step - 1) });
+setRender(render);
+render();
+</script>
+</body>
+</html>
