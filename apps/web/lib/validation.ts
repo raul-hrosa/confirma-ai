@@ -1,3 +1,4 @@
+import { IANAZone } from 'luxon';
 import { z } from 'zod';
 
 /** Handles that would collide with app routes or look official. */
@@ -56,4 +57,14 @@ export const serviceSchema = z.object({
 
 export const blockSchema = z.object({
   reason: z.string().trim().max(200).optional(),
+});
+
+export const settingsSchema = z.object({
+  name: nameSchema,
+  timezone: z.string().refine((tz) => IANAZone.isValidZone(tz), 'Fuso horário inválido.'),
+  /** Hours of notice required to cancel or reschedule. */
+  cancelNoticeHours: z.coerce.number().int().min(0).max(168),
+  /** Minimum notice (hours) to accept a new booking. */
+  bookingNoticeHours: z.coerce.number().int().min(0).max(168),
+  maxHorizonDays: z.coerce.number().int().min(1).max(365),
 });

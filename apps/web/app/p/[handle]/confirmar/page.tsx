@@ -64,6 +64,7 @@ export default async function Confirmar({ params, searchParams }: Props) {
         </label>
         <p className="hint">
           Usamos só seu nome e telefone para este agendamento. Não escreva informações de saúde.
+          Veja a <a href="/privacidade">política de privacidade</a>.
         </p>
         <button type="submit">Confirmar agendamento</button>
       </form>

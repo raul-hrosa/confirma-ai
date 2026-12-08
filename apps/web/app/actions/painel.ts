@@ -14,7 +14,8 @@ import { requireProfessional } from '@/lib/auth-guard';
 import { localInputToUtc } from '@/lib/datetime';
 import { prisma } from '@/lib/db';
 import { deriveAppointmentToken } from '@/lib/tokens';
-import { blockSchema, parsePriceToCents, serviceSchema } from '@/lib/validation';
+import { endSession } from '@/lib/auth';
+import { blockSchema, parsePriceToCents, serviceSchema, settingsSchema } from '@/lib/validation';
 
 function str(formData: FormData, key: string): string {
   const v = formData.get(key);
@@ -175,4 +176,49 @@ export async function sendReminder(formData: FormData): Promise<void> {
     },
   });
   redirect(buildWhatsAppLink(a.client.phone, text));
+}
+
+// ---- Settings, clients and account ------------------------------------------
+
+export async function updateSettings(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const parsed = settingsSchema.safeParse({
+    name: str(formData, 'name'),
+    timezone: str(formData, 'timezone'),
+    cancelNoticeHours: str(formData, 'cancelNoticeHours'),
+    bookingNoticeHours: str(formData, 'bookingNoticeHours'),
+    maxHorizonDays: str(formData, 'maxHorizonDays'),
+  });
+  if (!parsed.success) redirect('/painel/configuracoes?erro=dados');
+  const d = parsed.data;
+  await prisma.professional.update({
+    where: { id: pro.id },
+    data: {
+      name: d.name,
+      timezone: d.timezone,
+      minCancelNoticeMin: d.cancelNoticeHours * 60,
+      minBookingNoticeMin: d.bookingNoticeHours * 60,
+      maxHorizonDays: d.maxHorizonDays,
+    },
+  });
+  revalidatePath('/painel', 'layout');
+  redirect('/painel/configuracoes?ok=1');
+}
+
+/** LGPD erasure: removes the client and, by cascade, their appointments and message logs. */
+export async function deleteClient(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  await prisma.client.deleteMany({ where: { id: str(formData, 'id'), professionalId: pro.id } });
+  revalidatePath('/painel/clientes');
+  redirect('/painel/clientes?ok=1');
+}
+
+export async function deleteAccount(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  if (str(formData, 'confirm').trim().toLowerCase() !== pro.handle) {
+    redirect('/painel/configuracoes?erro=confirmacao');
+  }
+  await endSession();
+  await prisma.professional.delete({ where: { id: pro.id } });
+  redirect('/?conta=excluida');
 }

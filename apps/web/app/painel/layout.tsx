@@ -21,6 +21,8 @@ export default async function PainelLayout({ children }: { children: ReactNode }
         <Link href="/painel">Agenda</Link>
         <Link href="/painel/servicos">Serviços</Link>
         <Link href="/painel/horarios">Horários</Link>
+        <Link href="/painel/clientes">Clientes</Link>
+        <Link href="/painel/configuracoes">Configurações</Link>
       </nav>
       {children}
     </>
