@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agenda · Proposta B, Conversa</title>
+<meta name="claude:search" content="Protótipo navegável de um app de agendamento para profissionais autônomos em que o cliente agenda como numa conversa de mensagens, com respostas rápidas. Mostra o agendamento, o lembrete com botões de confirmar, remarcar e cancelar, e o painel da profissional.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* Direção: conversa. Tudo é uma troca de mensagens com respostas rápidas, como o canal que o cliente já usa. */
+:root{
+  --wall:#E4ECE6; --in:#FFFFFF; --out:#CBEFD6; --brand:#0E6B4B; --brand-d:#0A5239; --ink:#14201A; --ink2:#51625A;
+  --line:#CFDBD3; --warn:#9A5B00; --warn-bg:#FFF1D6; --bad:#B3402E; --bad-bg:#FBE3DE; --ok-bg:#D9F2E3;
+  --font:'Onest',system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#D3DDD6;color:var(--ink);font-family:var(--font);font-size:16px;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--brand);outline-offset:2px}
+.stage{min-height:100%;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 0}
+.tabs{display:flex;gap:4px;background:#fff;border-radius:999px;padding:4px;margin:0 12px;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.tabs button{border:0;background:none;border-radius:999px;padding:8px 14px;font-weight:600;font-size:14px;color:var(--ink2)}
+.tabs button[aria-pressed=true]{background:var(--brand);color:#fff}
+.phone{width:390px;max-width:100%;height:800px;max-height:calc(100vh - 90px);min-height:560px;background:var(--wall);border-radius:30px;overflow:hidden;position:relative;display:flex;flex-direction:column;box-shadow:0 10px 40px rgba(10,40,25,.25)}
+@media (max-width:480px){.phone{border-radius:0;max-height:none;height:calc(100vh - 80px);box-shadow:none}}
+.bar{display:flex;align-items:center;gap:12px;background:var(--brand);color:#fff;padding:12px 16px}
+.avatar{width:42px;height:42px;border-radius:50%;background:#fff;color:var(--brand);display:grid;place-items:center;font-weight:800;flex:0 0 auto}
+.bar b{display:block;font-size:17px;line-height:1.1}
+.bar span{font-size:13px;opacity:.92}
+.screen{flex:1;overflow-y:auto;padding:14px 12px 28px;
+  background-image:radial-gradient(rgba(14,107,75,.10) 1.2px,transparent 1.2px);background-size:18px 18px}
+.thread{display:flex;flex-direction:column;gap:8px}
+.b{max-width:84%;padding:9px 12px;border-radius:14px;box-shadow:0 1px 1px rgba(0,0,0,.08);overflow-wrap:anywhere}
+.b.in{align-self:flex-start;background:var(--in);border-top-left-radius:4px}
+.b.out{align-self:flex-end;background:var(--out);border-top-right-radius:4px}
+.b small{display:block;color:var(--ink2);font-size:12px;margin-top:3px;text-align:right}
+button.b.out{border:0;text-align:left;font-weight:600}
+button.b.out:hover{outline:2px solid var(--brand)}
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin:2px 0 6px;align-self:stretch}
+.chip{border:1.5px solid var(--brand);background:#fff;color:var(--brand-d);border-radius:999px;padding:9px 15px;font-weight:600;min-height:44px}
+.chip:hover{background:var(--ok-bg)}
+.chip small{font-weight:500;color:var(--ink2);margin-left:6px}
+.chip.taken{border-color:var(--line);color:#7C8C84;text-decoration:line-through;background:#EEF2EF;cursor:default}
+.chip.big{width:100%;text-align:left;border-radius:14px;display:flex;justify-content:space-between;align-items:center}
+.card{align-self:stretch;background:#fff;border-radius:14px;padding:12px;box-shadow:0 1px 1px rgba(0,0,0,.08)}
+label{display:block;font-weight:600;font-size:14px;margin:10px 0 3px}
+input[type=text],input[type=tel]{width:100%;border:1.5px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:16px;background:#fff;color:var(--ink)}
+input:focus{border-color:var(--brand);outline:none;box-shadow:0 0 0 3px rgba(14,107,75,.2)}
+.check{display:flex;gap:10px;align-items:flex-start;font-weight:500;margin-top:12px;font-size:14.5px}
+.check input{width:22px;height:22px;accent-color:var(--brand);flex:0 0 auto;margin-top:1px}
+.send{width:100%;margin-top:12px;background:var(--brand);color:#fff;border:0;border-radius:12px;padding:13px;font-weight:700;font-size:16px;min-height:48px}
+.send:hover{background:var(--brand-d)}
+.send.alt{background:#fff;color:var(--brand-d);border:1.5px solid var(--brand)}
+.send.bad{background:#fff;color:var(--bad);border:1.5px solid var(--bad)}
+.ticket{align-self:stretch;background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+.ticket .top{background:var(--ok-bg);padding:10px 14px;font-weight:700;color:var(--brand-d);display:flex;justify-content:space-between;gap:8px}
+.ticket .body{padding:12px 14px}
+.ticket .time{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1}
+.pill{display:inline-block;border-radius:999px;padding:3px 10px;font-size:13px;font-weight:700}
+.pill.ok{background:var(--ok-bg);color:var(--brand-d)} .pill.wait{background:var(--warn-bg);color:var(--warn)} .pill.no{background:var(--bad-bg);color:var(--bad)}
+.day{align-self:center;background:rgba(255,255,255,.75);border-radius:8px;padding:3px 10px;font-size:12.5px;font-weight:600;color:var(--ink2);margin:6px 0}
+.linkline{font-weight:700;color:var(--brand-d);text-decoration:underline;word-break:break-all}
+.note{font-size:13px;color:var(--ink2)}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+.btnrow .chip{flex:1 1 auto;text-align:center}
+/* painel */
+.daystrip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 8px}
+.dchip{flex:0 0 auto;border:1.5px solid var(--line);background:#fff;border-radius:12px;padding:6px 12px;text-align:center;min-width:56px;line-height:1.15}
+.dchip b{display:block;font-size:20px} .dchip span{font-size:12px;color:var(--ink2);font-weight:600}
+.dchip[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#fff}
+.dchip[aria-pressed=true] span{color:#DDF3E7}
+.appt{background:#fff;border-radius:14px;padding:12px 14px;box-shadow:0 1px 1px rgba(0,0,0,.08);display:grid;grid-template-columns:58px 1fr;gap:10px}
+.appt .t{font-size:20px;font-weight:800}
+.appt .who{font-weight:700}
+.appt .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.mini{border:1.5px solid var(--brand);background:#fff;color:var(--brand-d);border-radius:999px;padding:7px 13px;font-weight:600;font-size:14px;min-height:40px}
+.mini.fill{background:var(--brand);color:#fff}
+h2{margin:6px 2px 2px;font-size:20px;font-weight:800;letter-spacing:-.01em}
+.sub{margin:0 2px 10px;color:var(--ink2);font-size:14px}
+.scrim{position:absolute;inset:0;background:rgba(10,30,20,.45);z-index:25}
+.sheet{position:absolute;left:0;right:0;bottom:0;background:var(--wall);border-radius:20px 20px 0 0;padding:16px 16px 22px;z-index:30}
+.toast{position:absolute;left:14px;right:14px;bottom:14px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:12px;font-weight:600;z-index:40}
+@media (prefers-reduced-motion:no-preference){.thread>:nth-last-child(-n+2){animation:pop .18s ease-out}@keyframes pop{from{transform:translateY(6px);opacity:.3}}}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="tabs" id="tabs" role="group" aria-label="Escolha a tela"></div>
+  <main class="phone">
+    <header class="bar" id="bar"></header>
+    <div class="screen" id="app"></div>
+    <div id="over"></div>
+  </main>
+</div>
+<script>
+/*SHARED*/
+</script>
+<script>
+const $app = document.getElementById('app'), $tabs = document.getElementById('tabs'), $over = document.getElementById('over'), $bar = document.getElementById('bar');
+let lastKey = '';
+const TABS = [['cliente', 'Cliente agenda'], ['link', 'Lembrete'], ['painel', 'Painel']];
+const initials = 'CD';
+const IN = (html) => `<div class="b in">${html}</div>`;
+const OUT = (html, step) => step === undefined ? `<div class="b out">${html}</div>` : `<button class="b out" data-act="step" data-arg="${step}" aria-label="Alterar: ${html.replace(/<[^>]+>/g, '')}">${html}</button>`;
+const chipsDays = (act, keys) => `<div class="chips">${keys.map((k) => { const d = dayByKey(k); return `<button class="chip" data-act="${act}" data-arg="${k}">${d.wd}, ${d.d}/${pad(MON.indexOf(d.m) + 1)}</button>`; }).join('')}</div>`;
+const chipsTimes = (dayKey, act, svc) => `<div class="chips">${slotsOf(dayKey).map((s) => s.taken ? `<span class="chip taken" aria-label="${s.t} ocupado">${s.t}</span>` : `<button class="chip" data-act="${act}" data-arg="${s.t}">${s.t}</button>`).join('')}</div>`;
+
+function viewCliente() {
+  let h = '<div class="thread"><div class="day">hoje</div>';
+  h += IN(`Oi! Sou a ${PRO.first}. Qual horário você quer marcar?`);
+  if (S.step === 0) h += `<div class="chips">${SERVICES.map((s) => `<button class="chip big" data-act="svc" data-arg="${s.id}"><span>${s.name}</span><small>${s.min} min · ${brl(s.price)}</small></button>`).join('')}</div>`;
+  if (S.step >= 1) { const s = svcById(S.svc); h += OUT(`${s.name} <span class="note">· ${s.min} min</span>`, 0); h += IN('Boa! Qual dia fica melhor pra você?'); }
+  if (S.step === 1) h += chipsDays('day', DAYS.map((d) => d.key));
+  if (S.step >= 2) { const d = dayByKey(S.day); h += OUT(`${d.wdl}, ${d.d} de ${d.ml}`, 1); h += IN('Esses horários estão livres. Qual você prefere?'); }
+  if (S.step === 2) h += chipsTimes(S.day, 'time');
+  if (S.step >= 3) { h += OUT(`${S.time}`, 2); h += IN('Fechado! Só preciso do seu nome e WhatsApp.'); }
+  if (S.step === 3) h += `<div class="card"><label for="n" style="margin-top:0">Seu nome</label><input id="n" type="text" data-field="name" value="${esc(S.name)}" autocomplete="name">
+      <label for="p">Seu WhatsApp (com DDD)</label><input id="p" type="tel" data-field="phone" value="${esc(S.phone)}" placeholder="(11) 91234-5678" autocomplete="tel">
+      <label class="check"><input type="checkbox" data-field="consent" ${S.consent ? 'checked' : ''}> Aceito receber o lembrete deste horário por WhatsApp.</label>
+      <p class="note" style="margin:8px 0 0">Guardo só nome e telefone. Não envie informações de saúde.</p>
+      <button class="send" data-act="book">Confirmar agendamento</button></div>`;
+  if (S.step === 4) {
+    const b = S.booked, d = dayByKey(b.day), s = svcById(b.svc);
+    h += OUT(`${esc(b.name)} · ${esc(b.phone)}`);
+    h += IN('Pronto, está reservado!');
+    h += `<div class="ticket"><div class="top"><span>Horário reservado</span><span class="pill wait">aguardando confirmação</span></div><div class="body"><div class="time">${b.t}</div><div style="margin-top:6px"><b>${s.name}</b><br>${d.wdl}, ${d.d} de ${d.ml}<br><span class="note">com ${PRO.name}</span></div></div></div>`;
+    h += IN(`Vou te mandar um lembrete antes. Se precisar, confirme, remarque ou cancele neste link:<br><span class="linkline">agenda.app/c/x7Kq2mP9vL</span>`);
+    h += `<div class="chips"><button class="chip" data-act="openlink">Ver o lembrete</button><button class="chip" data-act="again">Marcar outro</button></div>`;
+  }
+  return h + '</div>';
+}
+
+function viewLink() {
+  const b = S.booked, d = dayByKey(b.day), s = svcById(b.svc);
+  let h = '<div class="thread"><div class="day">lembrete automático</div>';
+  h += IN(`Olá, ${esc(b.name.split(' ')[0])}! Lembrando do seu horário com ${PRO.name} em ${shortDate(d)}/${new Date().getFullYear()} às ${b.t}.<br><span class="note">${s.name} · ${s.min} min</span><small>enviado agora</small>`);
+  if (b.status === 'scheduled' && S.linkMode === 'main') h += `<div class="btnrow chips"><button class="chip" data-act="confirm">Confirmar presença</button><button class="chip" data-act="remarcar">Remarcar</button><button class="chip" data-act="askcancel">Cancelar</button></div>`;
+  if (b.status === 'confirmed') { h += OUT('Confirmar presença'); h += IN(`Confirmado! Te espero às ${b.t}.`); h += `<div class="chips"><button class="chip" data-act="remarcar">Remarcar</button><button class="chip" data-act="askcancel">Cancelar</button></div>`; }
+  if (S.linkMode === 'remarcar') { h += OUT('Remarcar'); h += IN('Sem problema. Qual dia fica melhor?'); h += chipsDays('rday', DAYS.map((x) => x.key)); if (S.rDay) { const r = dayByKey(S.rDay); h += OUT(`${r.wdl}, ${r.d} de ${r.ml}`); h += IN('E o horário?'); h += chipsTimes(S.rDay, 'rtime'); } h += `<div class="chips"><button class="chip" data-act="keep">Deixar como está</button></div>`; }
+  if (S.linkMode === 'cancel') { h += OUT('Cancelar'); h += IN(`Posso cancelar? Cancelamentos até 24 h antes. Depois disso, fale direto comigo.`); h += `<div class="chips"><button class="chip" data-act="docancel">Sim, cancelar</button><button class="chip" data-act="keep">Voltar</button></div>`; }
+  if (b.status === 'cancelled') { h += OUT('Sim, cancelar'); h += IN('Cancelado. Quando quiser, é só marcar outro horário.'); h += `<div class="chips"><button class="chip" data-act="view" data-arg="cliente">Marcar novo horário</button></div>`; }
+  return h + '</div>';
+}
+
+function viewPainel() {
+  const keys = DAYS.slice(0, 6).map((x) => x.key), d = dayByKey(S.painelDay), list = appointmentsOf(S.painelDay);
+  const n = list.filter((a) => a.status !== 'cancelled').length;
+  const cards = list.length === 0 ? '<p class="sub">Nenhum atendimento neste dia.</p>' : list.map((a) => {
+    const pill = a.status === 'confirmed' ? '<span class="pill ok">confirmado</span>' : a.status === 'cancelled' ? '<span class="pill no">cancelado</span>' : '<span class="pill wait">aguardando</span>';
+    return `<div class="appt"><div class="t">${a.t}</div><div><div class="who">${esc(a.name)} ${a.mine && !a.demo ? '<span class="pill ok">novo</span>' : ''}</div><div class="note">${svcById(a.svc).name} · ${a.phone}</div><div style="margin-top:6px">${pill}</div>
+      ${a.status === 'cancelled' ? '' : `<div class="acts"><button class="mini fill" data-act="reminder" data-arg="${a.id}">Enviar lembrete</button>${a.status === 'scheduled' ? `<button class="mini" data-act="mark" data-arg="${a.id}">Confirmar</button>` : ''}</div>`}</div></div>`;
+  }).join('');
+  return `<h2>Agenda</h2><p class="sub">${d.wdl}, ${d.d} de ${d.ml} · ${n} atendimento${n === 1 ? '' : 's'}</p>
+    <div class="daystrip" role="group" aria-label="Dia">${keys.map((k) => { const x = dayByKey(k); return `<button class="dchip" data-act="pday" data-arg="${k}" aria-pressed="${k === S.painelDay}"><span>${x.wd}</span><b>${x.d}</b></button>`; }).join('')}</div>
+    <div class="thread" style="gap:10px">${cards}</div><p class="note" style="margin:14px 2px">Seu link público: agenda.app/${PRO.handle}</p>`;
+}
+
+function overlay() {
+  const list = appointmentsOf(S.painelDay);
+  const a = S.view === 'painel' && S.sheet ? list.find((x) => x.id === S.sheet) : null;
+  const sheet = a ? `<div class="scrim" data-act="closesheet"></div><div class="sheet" role="dialog" aria-label="Lembrete"><h2 style="margin-top:0">Lembrete para ${esc(a.name.split(' ')[0])}</h2><p class="sub">Esta mensagem sai do seu próprio WhatsApp.</p><div class="thread"><div class="b out" style="max-width:100%;white-space:pre-line">${esc(reminderText(a, S.painelDay))}<small>agora</small></div></div><button class="send" data-act="openwa">Abrir no WhatsApp</button><button class="send alt" data-act="closesheet">Fechar</button></div>` : '';
+  return sheet + (S.toast ? `<div class="toast" role="status">${esc(S.toast)}</div>` : '');
+}
+
+function render() {
+  const key = `${S.view}|${S.linkMode}|${S.view === 'cliente' ? S.step : ''}|${S.view === 'painel' ? S.painelDay : ''}`;
+  const prevTop = $app.scrollTop, nearBottom = $app.scrollHeight - $app.scrollTop - $app.clientHeight < 80;
+  $tabs.innerHTML = TABS.map(([k, l]) => `<button data-act="view" data-arg="${k}" aria-pressed="${S.view === k}">${l}</button>`).join('');
+  $bar.innerHTML = S.view === 'painel' ? `<div class="avatar">${initials}</div><div><b>Minha agenda</b><span>${PRO.name}</span></div>` : `<div class="avatar">${initials}</div><div><b>${PRO.name}</b><span>${PRO.role}</span></div>`;
+  $app.innerHTML = S.view === 'cliente' ? viewCliente() : S.view === 'link' ? viewLink() : viewPainel();
+  $over.innerHTML = overlay();
+  if (S.view === 'painel') $app.scrollTop = key === lastKey ? prevTop : 0;
+  else if (key !== lastKey || nearBottom) $app.scrollTop = $app.scrollHeight;
+  lastKey = key;
+}
+setRender(render);
+render();
+</script>
+</body>
+</html>
