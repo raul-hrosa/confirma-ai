@@ -2,10 +2,18 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { canMarkOutcome, validateWindow, windowsConflict } from '@agenda/core';
+import {
+  buildReminderText,
+  buildWhatsAppLink,
+  canMarkOutcome,
+  validateWindow,
+  windowsConflict,
+} from '@agenda/core';
+import { appUrl } from '@/lib/auth';
 import { requireProfessional } from '@/lib/auth-guard';
 import { localInputToUtc } from '@/lib/datetime';
 import { prisma } from '@/lib/db';
+import { deriveAppointmentToken } from '@/lib/tokens';
 import { blockSchema, parsePriceToCents, serviceSchema } from '@/lib/validation';
 
 function str(formData: FormData, key: string): string {
@@ -135,4 +143,36 @@ export async function setAppointmentStatus(formData: FormData): Promise<void> {
     return;
   await prisma.appointment.update({ where: { id: appointment.id }, data: { status } });
   revalidatePath('/painel');
+}
+
+/** Phase 1 reminder: logs the action and opens the professional's own WhatsApp (wa.me). */
+export async function sendReminder(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const a = await prisma.appointment.findFirst({
+    where: {
+      id: str(formData, 'id'),
+      professionalId: pro.id,
+      status: { in: ['SCHEDULED', 'CONFIRMED'] },
+      startsAt: { gt: new Date() },
+    },
+    include: { client: true },
+  });
+  if (!a) redirect('/painel');
+
+  const text = buildReminderText({
+    clientName: a.client.name,
+    professionalName: pro.name,
+    start: a.startsAt,
+    timezone: pro.timezone,
+    link: `${appUrl()}/c/${deriveAppointmentToken(a.id)}`,
+  });
+  await prisma.messageLog.create({
+    data: {
+      appointmentId: a.id,
+      type: 'reminder_manual',
+      channel: 'WHATSAPP_MANUAL',
+      status: 'SENT',
+    },
+  });
+  redirect(buildWhatsAppLink(a.client.phone, text));
 }

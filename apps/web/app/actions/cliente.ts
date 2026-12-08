@@ -10,6 +10,9 @@ import {
   rescheduleByToken,
 } from '@/lib/appointment-link';
 import { SlotTakenError } from '@/lib/booking';
+import { prisma } from '@/lib/db';
+import { notifyProfessional } from '@/lib/notifications';
+import { hashToken } from '@/lib/tokens';
 import { createRateLimiter } from '@/lib/rate-limit';
 
 const limiter = createRateLimiter(30, 15 * 60_000);
@@ -40,9 +43,24 @@ export async function confirmAppointment(formData: FormData): Promise<void> {
   await run(token, () => confirmByToken(token), 'ok=confirmado');
 }
 
+async function notifyByToken(token: string, kind: 'cancelled_pro' | 'rescheduled_pro') {
+  const a = await prisma.appointment.findUnique({
+    where: { tokenHash: hashToken(token) },
+    select: { id: true },
+  });
+  if (a) await notifyProfessional(kind, a.id);
+}
+
 export async function cancelAppointment(formData: FormData): Promise<void> {
   const token = await guard(formData);
-  await run(token, () => cancelByToken(token), 'ok=cancelado');
+  await run(
+    token,
+    async () => {
+      await cancelByToken(token);
+      await notifyByToken(token, 'cancelled_pro');
+    },
+    'ok=cancelado',
+  );
 }
 
 export async function rescheduleAppointment(formData: FormData): Promise<void> {
@@ -50,5 +68,12 @@ export async function rescheduleAppointment(formData: FormData): Promise<void> {
   const start = new Date(String(formData.get('inicio') ?? ''));
   if (Number.isNaN(start.getTime()))
     redirect(`/c/${encodeURIComponent(token)}/remarcar?erro=ocupado`);
-  await run(token, () => rescheduleByToken(token, start), 'ok=remarcado');
+  await run(
+    token,
+    async () => {
+      await rescheduleByToken(token, start);
+      await notifyByToken(token, 'rescheduled_pro');
+    },
+    'ok=remarcado',
+  );
 }

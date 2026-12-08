@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { DateTime } from 'luxon';
-import { setAppointmentStatus } from '@/app/actions/painel';
+import { sendReminder, setAppointmentStatus } from '@/app/actions/painel';
 import { dayRange, shiftDate, todayLocal, weekRange } from '@/lib/agenda-range';
 import { requireProfessional } from '@/lib/auth-guard';
 import { prisma } from '@/lib/db';
@@ -90,6 +90,14 @@ export default async function Painel({ searchParams }: Props) {
                           <span className={`status ${a.status}`}>{STATUS_LABEL[a.status]}</span>
                         </div>
                       </div>
+                      {active && !started && (
+                        <form action={sendReminder}>
+                          <input type="hidden" name="id" value={a.id} />
+                          <button type="submit" className="link">
+                            Enviar lembrete
+                          </button>
+                        </form>
+                      )}
                       {active && (
                         <form action={setAppointmentStatus} className="actions">
                           <input type="hidden" name="id" value={a.id} />

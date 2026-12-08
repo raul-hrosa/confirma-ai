@@ -114,6 +114,8 @@ model Appointment {
   client       Client       @relation(fields: [clientId], references: [id], onDelete: Cascade)
   service      Service      @relation(fields: [serviceId], references: [id])
 
+  messages MessageLog[]
+
   @@index([professionalId, startsAt])
   @@index([clientId])
 }
@@ -140,4 +142,33 @@ model Session {
   professional   Professional @relation(fields: [professionalId], references: [id], onDelete: Cascade)
 
   @@index([professionalId])
+}
+
+enum MessageChannel {
+  WHATSAPP_MANUAL
+  EMAIL
+}
+
+enum MessageStatus {
+  PENDING
+  SENT
+  FAILED
+}
+
+/// Every message we send or help send is logged. `idempotencyKey` makes automatic sends
+/// safe to retry: a second attempt with the same key is a no-op.
+model MessageLog {
+  id             String         @id @default(uuid()) @db.Uuid
+  appointmentId  String         @db.Uuid
+  /// e.g. reminder_manual, new_booking_pro, cancelled_pro
+  type           String
+  channel        MessageChannel
+  status         MessageStatus  @default(PENDING)
+  idempotencyKey String?        @unique
+  error          String?
+  createdAt      DateTime       @default(now()) @db.Timestamptz(3)
+
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+
+  @@index([appointmentId])
 }

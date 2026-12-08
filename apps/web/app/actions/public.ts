@@ -4,6 +4,7 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { BookingInputError, SlotTakenError, createBooking } from '@/lib/booking';
+import { notifyProfessional } from '@/lib/notifications';
 import { createRateLimiter } from '@/lib/rate-limit';
 
 const bookingLimiter = createRateLimiter(10, 15 * 60_000);
@@ -31,7 +32,7 @@ export async function bookAppointment(formData: FormData): Promise<void> {
 
   const d = parsed.data;
   try {
-    const { token } = await createBooking({
+    const { token, appointmentId } = await createBooking({
       professionalHandle: d.handle.toLowerCase(),
       serviceId: d.serviceId,
       startsAt: new Date(d.startsAt),
@@ -39,6 +40,7 @@ export async function bookAppointment(formData: FormData): Promise<void> {
       clientPhone: d.phone,
       reminderConsent: formData.get('consent') === 'on',
     });
+    await notifyProfessional('new_booking_pro', appointmentId);
     redirect(`${base}/agendado?t=${encodeURIComponent(token)}`);
   } catch (e) {
     if (e instanceof SlotTakenError) redirect(`${base}?servico=${d.serviceId}&erro=ocupado`);

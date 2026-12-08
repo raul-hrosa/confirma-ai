@@ -18,6 +18,7 @@ jobs:
           --health-cmd "pg_isready -U agenda" --health-interval 5s --health-retries 10
     env:
       DATABASE_URL: postgresql://agenda:agenda@localhost:5432/agenda?schema=public
+      APP_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4

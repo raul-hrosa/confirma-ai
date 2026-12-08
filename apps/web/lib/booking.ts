@@ -1,8 +1,9 @@
 import { generateSlots, normalizePhone } from '@agenda/core';
+import { randomUUID } from 'node:crypto';
 import { DateTime } from 'luxon';
 import { prisma } from './db';
 import { Prisma } from './generated/prisma/client';
-import { generateToken, hashToken } from './tokens';
+import { deriveAppointmentToken, hashToken } from './tokens';
 
 /** Distance between offered start times. */
 export const SLOT_STEP_MIN = 30;
@@ -140,7 +141,8 @@ export async function createBooking(
   if (!pro || !service) throw new BookingInputError('Unknown professional or service');
 
   const localDay = DateTime.fromJSDate(req.startsAt, { zone: pro.timezone }).toFormat('yyyy-MM-dd');
-  const token = generateToken();
+  const appointmentId = randomUUID();
+  const token = deriveAppointmentToken(appointmentId);
   const endsAt = new Date(req.startsAt.getTime() + service.durationMin * 60_000);
 
   try {
@@ -160,6 +162,7 @@ export async function createBooking(
       });
       const appointment = await tx.appointment.create({
         data: {
+          id: appointmentId,
           professionalId: pro.id,
           clientId: client.id,
           serviceId: service.id,
