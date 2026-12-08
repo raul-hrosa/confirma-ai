@@ -149,3 +149,18 @@ label.check input {
   background: var(--accent);
   color: #fff;
 }
+main.wide {
+  max-width: 44rem;
+}
+.status.CANCELLED,
+.status.NO_SHOW {
+  color: var(--err);
+}
+.status.CONFIRMED,
+.status.DONE {
+  color: var(--accent);
+  font-weight: 600;
+}
+.appt {
+  flex-wrap: wrap;
+}

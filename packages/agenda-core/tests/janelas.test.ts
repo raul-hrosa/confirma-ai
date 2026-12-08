@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { canBook, canCancel } from '../src/janelas';
+import { canBook, canCancel, canMarkOutcome } from '../src/janelas';
 
 const now = new Date('2026-03-02T12:00:00Z');
 const at = (iso: string) => new Date(iso);
@@ -37,5 +37,16 @@ describe('canCancel', () => {
   });
   it('denies after the appointment started', () => {
     expect(canCancel(at('2026-03-03T12:30:00Z'), start, 0)).toBe(false);
+  });
+});
+
+describe('canMarkOutcome', () => {
+  const start = new Date('2026-03-02T12:00:00Z');
+  it('is false before the appointment starts', () => {
+    expect(canMarkOutcome(new Date('2026-03-02T11:59:59Z'), start)).toBe(false);
+  });
+  it('is true exactly at start and after', () => {
+    expect(canMarkOutcome(start, start)).toBe(true);
+    expect(canMarkOutcome(new Date('2026-03-02T15:00:00Z'), start)).toBe(true);
   });
 });

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { validateWindow, windowsConflict } from '@agenda/core';
+import { canMarkOutcome, validateWindow, windowsConflict } from '@agenda/core';
 import { requireProfessional } from '@/lib/auth-guard';
 import { localInputToUtc } from '@/lib/datetime';
 import { prisma } from '@/lib/db';
@@ -110,4 +110,29 @@ export async function removeBlock(formData: FormData): Promise<void> {
   const pro = await requireProfessional();
   await prisma.block.deleteMany({ where: { id: str(formData, 'id'), professionalId: pro.id } });
   revalidatePath('/painel/horarios');
+}
+
+// ---- Appointments ---------------------------------------------------------
+
+const STATUSES = ['CONFIRMED', 'CANCELLED', 'NO_SHOW', 'DONE'] as const;
+
+export async function setAppointmentStatus(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const status = STATUSES.find((s) => s === str(formData, 'status'));
+  if (!status) return;
+  const appointment = await prisma.appointment.findFirst({
+    where: {
+      id: str(formData, 'id'),
+      professionalId: pro.id,
+      status: { in: ['SCHEDULED', 'CONFIRMED'] },
+    },
+  });
+  if (!appointment) return;
+  if (
+    (status === 'DONE' || status === 'NO_SHOW') &&
+    !canMarkOutcome(new Date(), appointment.startsAt)
+  )
+    return;
+  await prisma.appointment.update({ where: { id: appointment.id }, data: { status } });
+  revalidatePath('/painel');
 }

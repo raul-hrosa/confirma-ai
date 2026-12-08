@@ -21,3 +21,8 @@ export function canCancel(now: Date, start: Date, minNoticeMinutes: number): boo
   const limit = start.getTime() - minNoticeMinutes * MS_PER_MIN;
   return now.getTime() <= limit && now.getTime() < start.getTime();
 }
+
+/** "Done" or "no-show" can only be recorded once the appointment has started. */
+export function canMarkOutcome(now: Date, start: Date): boolean {
+  return now.getTime() >= start.getTime();
+}
