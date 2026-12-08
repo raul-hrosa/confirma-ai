@@ -1,2 +1,4 @@
-// Regras de agenda (slots, conflitos, janelas) serão implementadas na tarefa 3.
-export {};
+export * from './conflitos';
+export * from './janelas';
+export * from './slots';
+export * from './mensagens';
