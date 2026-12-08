@@ -195,12 +195,54 @@ label.f{display:block;font-weight:700;font-size:14px;margin:14px 2px 6px}
 .toast{position:absolute;left:16px;right:16px;bottom:96px;background:var(--ink);color:#fff;padding:13px 16px;border-radius:16px;font-weight:600;font-size:14.5px;z-index:60;display:flex;gap:10px;align-items:center}
 .toast svg{color:#7EE2B0;font-size:19px}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}.toast{animation:up .2s ease-out}@keyframes up{from{transform:translateY(16px);opacity:0}}}
+
+/* painel web (computador) */
+.phone.web{width:1180px;max-width:calc(100vw - 20px);height:740px;max-height:calc(100vh - 110px);border:1px solid #B9C0BC;border-radius:14px;box-shadow:0 18px 50px rgba(12,24,18,.25);background:#fff}
+.chrome{height:40px;background:#EEF1EF;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:7px;padding:0 14px;flex:0 0 auto}
+.chrome i{width:11px;height:11px;border-radius:50%;background:#CBD1CE}
+.chrome span{margin:0 auto;background:#fff;border-radius:999px;padding:5px 18px;font-size:12.5px;color:var(--muted);display:flex;gap:6px;align-items:center;min-width:300px;justify-content:center}
+.wb{display:grid;grid-template-columns:232px 1fr;min-height:calc(100% - 40px)}
+.side{background:var(--brand);color:#fff;padding:20px 14px;display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
+.side::after{content:"";position:absolute;width:220px;height:220px;border-radius:50%;background:rgba(255,255,255,.07);left:-80px;bottom:-80px}
+.side .logo{padding:0 8px 18px}
+.side button.nv{display:flex;align-items:center;gap:12px;border:0;background:none;color:rgba(255,255,255,.85);font-weight:700;font-size:15px;border-radius:14px;padding:12px;min-height:46px;text-align:left;position:relative;z-index:1}
+.side button.nv svg{font-size:20px}
+.side button.nv:hover{background:rgba(255,255,255,.1)}
+.side button.nv[aria-current=page]{background:#fff;color:var(--brand)}
+.side .me{margin-top:auto;display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.12);border-radius:16px;padding:10px;position:relative;z-index:1}
+.side .me b{display:block;font-size:14px}.side .me span{font-size:12px;opacity:.85}
+.wmain{padding:22px 26px 28px;background:var(--bg);min-width:0}
+.wtop{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+.wtop h2{font-size:25px;margin:0}.wtop .sub{margin:2px 0 0}
+.wtop .btn{width:auto;min-height:46px;font-size:14.5px;padding:0 20px}
+.wstats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+.wstats .stat{padding:16px}.wstats .stat b{font-size:30px}.wstats .stat span{font-size:13.5px}
+.week{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:18px}
+.wd{background:#fff;border:2px solid transparent;border-radius:18px;padding:12px 14px;text-align:left;box-shadow:var(--shadow);line-height:1.2}
+.wd small{display:block;font-size:12.5px;font-weight:700;color:var(--muted);text-transform:capitalize}
+.wd b{display:block;font-size:24px;font-weight:800;margin:2px 0 6px}
+.wd .dots{display:flex;gap:4px;margin-bottom:6px;min-height:8px}.wd .dots i{width:8px;height:8px;border-radius:50%;background:var(--wait)}.wd .dots i.ok{background:var(--ok)}
+.wd span{font-size:12.5px;color:var(--muted);font-weight:600}
+.wd[aria-pressed=true]{background:var(--brand);color:#fff}.wd[aria-pressed=true] small,.wd[aria-pressed=true] span{color:rgba(255,255,255,.88)}
+.wd[aria-pressed=true] .dots i{background:rgba(255,255,255,.55)}.wd[aria-pressed=true] .dots i.ok{background:#fff}
+.wcols{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(240px,1fr);gap:18px;align-items:start}
+.row{display:grid;grid-template-columns:56px 40px minmax(0,1fr) auto;gap:14px;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+.row:last-child{border:0}
+.row .t{font-weight:800;font-size:16px}
+.row b{display:block;font-size:15.5px}.row .m{font-size:13px;color:var(--muted)}
+.row .mini{flex:none;padding:0 14px;min-height:40px;font-size:13.5px}
+.row .ac{display:flex;gap:8px;flex-direction:column}
+.card .ch{padding:16px 16px 6px;display:flex;justify-content:space-between;align-items:baseline}
+.card .ch b{font-size:17px}.card .ch span{font-size:13px;color:var(--muted)}
+.phone.web .sheet{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:420px;border-radius:24px;animation:none}
+.phone.web .toast{left:auto;right:24px;bottom:24px;width:340px}
 </style>
 </head>
 <body data-theme="esmeralda">
 <div class="stage">
   <div class="ctrl">
     <div class="seg" id="tabs" role="group" aria-label="Escolha a tela"></div>
+    <div class="seg" id="devs" role="group" aria-label="Aparelho"></div>
     <div class="seg" id="themes" role="group" aria-label="Cor da marca"></div>
   </div>
   <main class="phone"><div class="scroll" id="app"></div><div id="fixed"></div><div id="over"></div></main>
@@ -209,8 +251,8 @@ label.f{display:block;font-weight:700;font-size:14px;margin:14px 2px 6px}
 /*SHARED*/
 </script>
 <script>
-const $app = document.getElementById('app'), $tabs = document.getElementById('tabs'), $themes = document.getElementById('themes'), $over = document.getElementById('over'), $fixed = document.getElementById('fixed');
-let lastKey = '', theme = 'esmeralda', mtab = 'proximos';
+const $app = document.getElementById('app'), $tabs = document.getElementById('tabs'), $themes = document.getElementById('themes'), $devs = document.getElementById('devs'), $phone = document.querySelector('.phone'), $over = document.getElementById('over'), $fixed = document.getElementById('fixed');
+let lastKey = '', theme = 'esmeralda', mtab = 'proximos', dev = 'cel';
 const TABS = [['cliente', 'Cliente agenda'], ['meus', 'Painel do cliente'], ['link', 'Link do cliente'], ['painel', 'Painel do profissional']];
 const THEMES = [['esmeralda', 'Esmeralda', '#0A7D5C'], ['azul', 'Azul', '#1F4FD8'], ['violeta', 'Violeta', '#6A35D6']];
 const P = {
@@ -342,6 +384,34 @@ function viewPainel() {
     <div class="pday"><b class="cap">${d.wdl}, ${d.d} de ${d.ml}</b><span>${n} atendimento${n === 1 ? '' : 's'}</span></div>${events}</div>`, bar: tabbar };
 }
 
+
+function viewPainelWeb() {
+  const keys = DAYS.slice(0, 6).map((x) => x.key), d = dayByKey(S.painelDay), list = appointmentsOf(S.painelDay), tab = S.ptab;
+  const nav = [['agenda', 'Agenda', 'calendar'], ['clientes', 'Clientes', 'users'], ['servicos', 'Serviços', 'list'], ['ajustes', 'Ajustes', 'sliders']];
+  const side = `<aside class="side">${logo}${nav.map(([k, l, i]) => `<button class="nv" data-act="ptab" data-arg="${k}" ${tab === k ? 'aria-current="page"' : ''}>${ic(i)}${l}</button>`).join('')}<div class="me"><div class="av sm" style="background:#fff;color:var(--brand)">CD</div><div><b>${PRO.name}</b><span>confirma.app/${PRO.handle}</span></div></div></aside>`;
+  const chrome = `<div class="chrome"><i></i><i></i><i></i><span>${ic('shield')} confirma.app/painel</span></div>`;
+  const top = (t, sub) => `<div class="wtop"><div><h2>${t}</h2><p class="sub">${sub}</p></div><button class="btn" data-act="copylink">${ic('link')} Copiar meu link</button></div>`;
+  let main;
+  if (tab === 'clientes') { const all = [...Object.values(SEED).flat(), ...(S.booked && !S.booked.demo ? [S.booked] : [])];
+    main = top('Clientes', 'Só guardamos nome e telefone.') + `<div class="card">${all.map((a) => `<div class="cl"><div class="av sm">${initialsOf(a.name)}</div><div><b>${esc(a.name)}</b><span>${a.phone}</span></div></div>`).join('')}</div>`;
+  } else if (tab === 'servicos') {
+    main = top('Serviços', 'O que seus clientes podem agendar.') + `<div class="card">${SERVICES.map((s) => `<div class="cl"><div class="av sm" style="border-radius:12px">${ic(SVC_IC[s.id])}</div><div style="flex:1"><b>${s.name}</b><span>${s.min} min</span></div><b>${brl(s.price)}</b></div>`).join('')}</div>`;
+  } else if (tab === 'ajustes') {
+    main = top('Ajustes', 'Seu link, horários e privacidade.') + `<div class="card list" style="max-width:640px"><div class="li"><span class="ic">${ic('link')}</span><span style="flex:1">Meu link<span class="ls">confirma.app/${PRO.handle}</span></span></div><div class="li"><span class="ic">${ic('clock')}</span><span style="flex:1">Cancelamento<span class="ls">Até 24 h antes</span></span></div><div class="li"><span class="ic">${ic('calendar')}</span><span style="flex:1">Horários de atendimento<span class="ls">Seg a sáb</span></span></div><div class="li"><span class="ic">${ic('shield')}</span><span style="flex:1">Privacidade e dados<span class="ls">Excluir dados de clientes</span></span></div></div>`;
+  } else {
+    const act = list.filter((a) => a.status !== 'cancelled'), conf = act.filter((a) => a.status === 'confirmed').length, pend = act.filter((a) => a.status === 'scheduled').length;
+    const wk = keys.reduce((n, k) => n + appointmentsOf(k).filter((a) => a.status !== 'cancelled').length, 0);
+    const rows = list.length ? list.map((a) => `<div class="row"><div class="t">${a.t}</div><div class="av sm">${initialsOf(a.name)}</div><div><b>${esc(a.name)} ${a.mine && !a.demo ? '<span class="badge ok" style="margin-left:4px">Novo</span>' : ''}</b><span class="m">${svcById(a.svc).name} · ${svcById(a.svc).min} min</span><div style="margin-top:6px">${stat(a)}</div></div>${a.status === 'cancelled' ? '<span></span>' : `<div class="ac"><button class="mini sec" data-act="reminder" data-arg="${a.id}">${ic('chat')} Lembrete</button>${a.status === 'scheduled' ? `<button class="mini" data-act="mark" data-arg="${a.id}">${ic('check')} Confirmar</button>` : ''}</div>`}</div>`).join('') : `<div class="empty" style="box-shadow:none">Nenhum atendimento neste dia. Compartilhe seu link para receber agendamentos.</div>`;
+    main = top('Bom dia, ' + PRO.first, 'Veja quem vem hoje e o que falta confirmar.') +
+      `<div class="wstats"><div class="stat"><b>${act.length}</b><span>atendimentos no dia</span></div><div class="stat"><b>${conf}</b><span>confirmados</span></div><div class="stat"><b>${pend}</b><span>aguardando confirmação</span></div><div class="stat"><b>${wk}</b><span>na semana</span></div></div>
+      <div class="week" role="group" aria-label="Dia">${keys.map((k) => { const x = dayByKey(k), l = appointmentsOf(k).filter((a) => a.status !== 'cancelled'); return `<button class="wd" data-act="pday" data-arg="${k}" aria-pressed="${k === S.painelDay}"><small>${x.wd}</small><b>${x.d}</b><div class="dots">${l.map((a) => `<i class="${a.status === 'confirmed' ? 'ok' : ''}"></i>`).join('')}</div><span>${l.length} atend.</span></button>`; }).join('')}</div>
+      <div class="wcols"><div class="card"><div class="ch"><b class="cap">${d.wdl}, ${d.d} de ${d.ml}</b><span>${act.length} atendimento${act.length === 1 ? '' : 's'}</span></div>${rows}</div>
+      <div style="display:grid;gap:14px"><div class="card" style="padding:16px"><b style="font-size:16px">Como o cliente recebe</b><p class="sub" style="margin:4px 0 0;font-size:13.5px">Você envia pelo seu WhatsApp. A mensagem leva só nome, data e hora.</p><div class="bubble" style="margin-left:0">Oi, Marina! Lembrete do seu horário com ${PRO.first}: ${d.wd}, ${d.d} às 08:00. Confirme pelo link.<small>exemplo</small></div></div>
+      <div class="card" style="padding:16px"><b style="font-size:16px">Seu link de agendamento</b><div class="in" style="margin-top:10px;min-height:48px">${ic('link')}<input readonly value="confirma.app/${PRO.handle}" aria-label="Seu link"></div><button class="btn sec" style="margin-top:10px;min-height:46px;font-size:14.5px" data-act="copylink">Copiar link</button></div></div></div>`;
+  }
+  return { body: `${chrome}<div class="wb">${side}<div class="wmain">${main}</div></div>`, bar: '' };
+}
+
 function overlay() {
   const list = appointmentsOf(S.painelDay);
   const a = S.view === 'painel' && S.sheet ? list.find((x) => x.id === S.sheet) : null;
@@ -353,17 +423,21 @@ function overlay() {
 }
 
 function render() {
-  const key = `${S.view}|${S.step}|${S.linkMode}|${S.ptab}|${mtab}|${S.view === 'painel' ? S.painelDay : ''}`;
+  const key = `${dev}|${S.view}|${S.step}|${S.linkMode}|${S.ptab}|${mtab}|${S.view === 'painel' ? S.painelDay : ''}`;
   const keepTop = key === lastKey ? $app.scrollTop : 0; lastKey = key;
   document.body.dataset.theme = theme;
   $tabs.innerHTML = TABS.map(([k, l]) => `<button data-act="view" data-arg="${k}" aria-pressed="${S.view === k}">${l}</button>`).join('');
   $themes.innerHTML = THEMES.map(([k, l, c]) => `<button data-act="theme" data-arg="${k}" aria-pressed="${theme === k}"><span class="sw" style="background:${c}"></span>${l}</button>`).join('');
-  const v = S.view === 'cliente' ? viewCliente() : S.view === 'meus' ? viewMeus() : S.view === 'link' ? viewLink() : viewPainel();
+  const web = dev === 'web' && S.view === 'painel';
+  $phone.classList.toggle('web', web);
+  $devs.innerHTML = [['cel', 'Celular'], ['web', 'Computador']].map(([k, l]) => `<button data-act="dev" data-arg="${k}" aria-pressed="${dev === k}">${l}</button>`).join('');
+  const v = web ? viewPainelWeb() : S.view === 'cliente' ? viewCliente() : S.view === 'meus' ? viewMeus() : S.view === 'link' ? viewLink() : viewPainel();
   $app.innerHTML = v.body;
   $fixed.innerHTML = v.bar ? (v.bar.startsWith('<nav') ? v.bar : `<div class="bar">${v.bar}</div>`) : '';
   $over.innerHTML = overlay();
   $app.scrollTop = keepTop;
 }
+ACTIONS.dev = (v) => { dev = v; go({ view: v === 'web' ? 'painel' : S.view }); render(); };
 ACTIONS.theme = (t) => { theme = t; render(); };
 ACTIONS.mtab = (t) => { mtab = t; render(); };
 ACTIONS.toast = (m) => toast(m);
