@@ -35,3 +35,5 @@ jobs:
       - run: pnpm test
       - run: pnpm --filter web test:integration
       - run: pnpm build
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm --filter web test:e2e

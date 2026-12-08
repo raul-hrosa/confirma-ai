@@ -8,3 +8,5 @@ coverage
 *.tsbuildinfo
 next-env.d.ts
 apps/web/lib/generated
+test-results
+playwright-report
