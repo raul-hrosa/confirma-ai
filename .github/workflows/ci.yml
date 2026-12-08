@@ -6,6 +6,18 @@ on:
 jobs:
   check:
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: agenda
+          POSTGRES_PASSWORD: agenda
+          POSTGRES_DB: agenda
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U agenda" --health-interval 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://agenda:agenda@localhost:5432/agenda?schema=public
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -14,8 +26,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec prisma generate
+      - run: pnpm db:deploy
       - run: pnpm format:check
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm test
+      - run: pnpm --filter web test:integration
       - run: pnpm build
