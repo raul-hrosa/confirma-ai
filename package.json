@@ -16,15 +16,21 @@
     "db:up": "docker compose up -d db",
     "db:down": "docker compose down",
     "db:migrate": "prisma migrate dev",
-    "db:deploy": "prisma migrate deploy"
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "prisma db seed",
+    "db:generate": "prisma generate"
   },
   "devDependencies": {
+    "@types/pg": "^8.23.1",
     "dotenv": "^18.0.10",
     "prettier": "^3.10.2",
     "prisma": "7.10.1",
+    "tsx": "^4.23.15",
     "typescript": "^5.9.3"
   },
   "dependencies": {
-    "@prisma/client": "7.10.1"
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "^8.23.1"
   }
 }
