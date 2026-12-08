@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import type { ReactNode } from 'react';
 import { logout } from '@/app/actions/auth';
@@ -16,6 +17,11 @@ export default async function PainelLayout({ children }: { children: ReactNode }
           </button>
         </form>
       </header>
+      <nav className="painel" aria-label="Painel">
+        <Link href="/painel">Agenda</Link>
+        <Link href="/painel/servicos">Serviços</Link>
+        <Link href="/painel/horarios">Horários</Link>
+      </nav>
       {children}
     </>
   );

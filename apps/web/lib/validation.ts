@@ -40,3 +40,20 @@ export const signupSchema = z.object({
 });
 
 export const loginSchema = z.object({ email: emailSchema });
+
+/** "80", "80,5", "80.50" -> cents. Empty -> null (no price). Returns undefined if invalid. */
+export function parsePriceToCents(input: string): number | null | undefined {
+  const s = input.trim().replace(',', '.');
+  if (s === '') return null;
+  if (!/^\d{1,6}(\.\d{1,2})?$/.test(s)) return undefined;
+  return Math.round(Number(s) * 100);
+}
+
+export const serviceSchema = z.object({
+  name: z.string().trim().min(2, 'Informe o nome.').max(80),
+  durationMin: z.coerce.number().int().min(5).max(480),
+});
+
+export const blockSchema = z.object({
+  reason: z.string().trim().max(200).optional(),
+});

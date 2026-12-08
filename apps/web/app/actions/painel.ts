@@ -1,0 +1,113 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import { validateWindow, windowsConflict } from '@agenda/core';
+import { requireProfessional } from '@/lib/auth-guard';
+import { localInputToUtc } from '@/lib/datetime';
+import { prisma } from '@/lib/db';
+import { blockSchema, parsePriceToCents, serviceSchema } from '@/lib/validation';
+
+function str(formData: FormData, key: string): string {
+  const v = formData.get(key);
+  return typeof v === 'string' ? v : '';
+}
+
+// ---- Services -------------------------------------------------------------
+
+export async function createService(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const parsed = serviceSchema.safeParse({
+    name: str(formData, 'name'),
+    durationMin: str(formData, 'durationMin'),
+  });
+  const price = parsePriceToCents(str(formData, 'price'));
+  if (!parsed.success || price === undefined) redirect('/painel/servicos?erro=dados');
+  await prisma.service.create({
+    data: {
+      professionalId: pro.id,
+      name: parsed.data.name,
+      durationMin: parsed.data.durationMin,
+      priceCents: price,
+    },
+  });
+  revalidatePath('/painel/servicos');
+  redirect('/painel/servicos');
+}
+
+export async function toggleService(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const service = await prisma.service.findFirst({
+    where: { id: str(formData, 'id'), professionalId: pro.id },
+  });
+  if (service) {
+    await prisma.service.update({ where: { id: service.id }, data: { active: !service.active } });
+  }
+  revalidatePath('/painel/servicos');
+}
+
+/** Deletes only services never used; otherwise the professional should deactivate it. */
+export async function deleteService(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const id = str(formData, 'id');
+  const used = await prisma.appointment.count({ where: { serviceId: id, professionalId: pro.id } });
+  if (used > 0) redirect('/painel/servicos?erro=em-uso');
+  await prisma.service.deleteMany({ where: { id, professionalId: pro.id } });
+  revalidatePath('/painel/servicos');
+  redirect('/painel/servicos');
+}
+
+// ---- Availability ---------------------------------------------------------
+
+export async function addAvailability(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const weekdays = formData.getAll('weekday').map((v) => Number(v));
+  const start = str(formData, 'start');
+  const end = str(formData, 'end');
+  if (weekdays.length === 0) redirect('/painel/horarios?erro=dia');
+
+  const existing = await prisma.availability.findMany({ where: { professionalId: pro.id } });
+  const current = existing.map((a) => ({ weekday: a.weekday, start: a.startTime, end: a.endTime }));
+
+  const toCreate = [];
+  for (const weekday of new Set(weekdays)) {
+    const window = { weekday, start, end };
+    if (validateWindow(window)) redirect('/painel/horarios?erro=horario');
+    if (windowsConflict(current, window)) redirect('/painel/horarios?erro=conflito');
+    toCreate.push({ professionalId: pro.id, weekday, startTime: start, endTime: end });
+  }
+  await prisma.availability.createMany({ data: toCreate });
+  revalidatePath('/painel/horarios');
+  redirect('/painel/horarios');
+}
+
+export async function removeAvailability(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  await prisma.availability.deleteMany({
+    where: { id: str(formData, 'id'), professionalId: pro.id },
+  });
+  revalidatePath('/painel/horarios');
+}
+
+// ---- Blocks ---------------------------------------------------------------
+
+export async function addBlock(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const startsAt = localInputToUtc(str(formData, 'start'), pro.timezone);
+  const endsAt = localInputToUtc(str(formData, 'end'), pro.timezone);
+  const parsed = blockSchema.safeParse({ reason: str(formData, 'reason') || undefined });
+  if (!startsAt || !endsAt || !parsed.success || startsAt >= endsAt) {
+    redirect('/painel/horarios?erro=bloqueio');
+  }
+  await prisma.block.create({
+    data: { professionalId: pro.id, startsAt, endsAt, reason: parsed.data.reason ?? null },
+  });
+  revalidatePath('/painel/horarios');
+  redirect('/painel/horarios');
+}
+
+export async function removeBlock(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  await prisma.block.deleteMany({ where: { id: str(formData, 'id'), professionalId: pro.id } });
+  revalidatePath('/painel/horarios');
+}

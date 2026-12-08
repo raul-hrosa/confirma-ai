@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { emailSchema, handleSchema, signupSchema } from './validation';
+import { emailSchema, handleSchema, parsePriceToCents, signupSchema } from './validation';
 
 describe('emailSchema', () => {
   it('normalizes case and whitespace', () => {
@@ -35,4 +35,18 @@ describe('signupSchema', () => {
       false,
     );
   });
+});
+
+describe('parsePriceToCents', () => {
+  it.each([
+    ['80', 8000],
+    ['80,5', 8050],
+    ['80.50', 8050],
+    ['0,99', 99],
+    ['', null],
+    ['  ', null],
+  ])('parses %j', (input, expected) => expect(parsePriceToCents(input)).toBe(expected));
+  it.each(['abc', '-5', '1,234', '1e3', '1.2.3'])('rejects %j', (input) =>
+    expect(parsePriceToCents(input)).toBeUndefined(),
+  );
 });
