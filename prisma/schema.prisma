@@ -1,0 +1,9 @@
+// Modelos serão definidos na tarefa 2.
+generator client {
+  provider = "prisma-client"
+  output   = "../apps/web/lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
