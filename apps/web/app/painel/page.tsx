@@ -230,7 +230,7 @@ export default async function Painel({ searchParams }: Props) {
             )}
           </section>
 
-          <aside className="rail">
+          <aside className="rail" aria-label="Resumo">
             <section className="next">
               <span className="kl">Próximo atendimento</span>
               {next ? (

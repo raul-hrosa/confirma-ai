@@ -10,7 +10,7 @@ export default async function PainelLayout({ children }: { children: ReactNode }
   if (!professional) redirect('/entrar');
   return (
     <div className="app">
-      <aside className="side">
+      <aside className="side" aria-label="Menu lateral">
         <Logo />
         <PainelNav variant="side" />
         <div className="me">

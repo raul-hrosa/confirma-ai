@@ -1187,7 +1187,6 @@ button.mini.ghost:hover {
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  opacity: 0.85;
 }
 .ev-block.CONFIRMED {
   background: var(--soft);
@@ -1973,4 +1972,31 @@ button.bad:hover {
     margin: 0 0 1rem;
     color: var(--muted);
   }
+}
+
+/* alvos de toque de pelo menos 44px */
+.site-footer a,
+.prose p > a {
+  display: inline-block;
+  padding: 0.7rem 0.45rem;
+}
+.alt a {
+  display: inline-block;
+  padding: 0.7rem 0.3rem;
+}
+.topbar button.link,
+.side .me button {
+  min-height: 2.75rem;
+  padding: 0 0.6rem;
+}
+.seg a {
+  min-height: 2.75rem;
+}
+.seg a.icon {
+  min-width: 2.75rem;
+}
+.pages a,
+.pages span {
+  min-width: 2.75rem;
+  height: 2.75rem;
 }

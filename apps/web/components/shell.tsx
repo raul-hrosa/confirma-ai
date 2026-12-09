@@ -48,9 +48,9 @@ export function Shell({
 export function Centered({ children }: { children: ReactNode }) {
   return (
     <div className="centered">
-      <div className="logo-top">
+      <header className="logo-top">
         <Logo />
-      </div>
+      </header>
       <main className="card pad">{children}</main>
     </div>
   );

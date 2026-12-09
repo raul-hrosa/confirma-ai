@@ -1,0 +1,90 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+import { Pool } from 'pg';
+import { generateToken, hashToken } from '../lib/tokens';
+
+const handle = `a11y-${Math.random().toString(36).slice(2, 8)}`;
+const db = new Pool({ connectionString: process.env.DATABASE_URL });
+let proId = '';
+let sessionToken = '';
+let serviceId = '';
+
+test.beforeAll(async () => {
+  const pro = await db.query(
+    `insert into "Professional"(id, name, handle, email, timezone)
+     values (gen_random_uuid(), 'Prof A11y', $1, $2, 'America/Sao_Paulo') returning id`,
+    [handle, `${handle}@example.com`],
+  );
+  proId = pro.rows[0].id;
+  const svc = await db.query(
+    `insert into "Service"(id, "professionalId", name, "durationMin")
+     values (gen_random_uuid(), $1, 'Sessão A11y', 60) returning id`,
+    [proId],
+  );
+  serviceId = svc.rows[0].id;
+  sessionToken = generateToken();
+  await db.query(
+    `insert into "Session"(id, "professionalId", "tokenHash", "expiresAt")
+     values (gen_random_uuid(), $1, $2, now() + interval '1 hour')`,
+    [proId, hashToken(sessionToken)],
+  );
+});
+
+test.afterAll(async () => {
+  await db.query(`delete from "Professional" where id = $1`, [proId]);
+  await db.end();
+});
+
+const PUBLIC = ['/', '/entrar', '/cadastro', '/entrar?enviado=1', '/privacidade', '/termos'];
+const PAINEL = [
+  '/painel',
+  '/painel?vista=semana',
+  '/painel/servicos',
+  '/painel/horarios',
+  '/painel/clientes',
+  '/painel/configuracoes',
+];
+
+for (const [device, viewport] of [
+  ['celular', { width: 360, height: 780 }],
+  ['computador', { width: 1300, height: 800 }],
+] as const) {
+  test.describe(`acessibilidade (${device})`, () => {
+    test.use({ viewport });
+
+    test('páginas públicas não têm violações do axe nem rolagem lateral', async ({ page }) => {
+      for (const url of [...PUBLIC, `/p/${handle}`, `/p/${handle}?servico=${serviceId}`]) {
+        await page.goto(url);
+        const result = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'])
+          .analyze();
+        expect(result.violations.map((v) => `${url}: ${v.id}`)).toEqual([]);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `rolagem lateral em ${url}`).toBeLessThanOrEqual(1);
+      }
+    });
+
+    test('painel não tem violações do axe nem rolagem lateral', async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await context.addCookies([
+        { name: 'session', value: sessionToken, url: baseURL ?? 'http://localhost:3000' },
+      ]);
+      for (const url of PAINEL) {
+        await page.goto(url);
+        const result = await new AxeBuilder({ page })
+          .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'])
+          .analyze();
+        expect(result.violations.map((v) => `${url}: ${v.id}`)).toEqual([]);
+        const overflow = await page.evaluate(
+          () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+        );
+        expect(overflow, `rolagem lateral em ${url}`).toBeLessThanOrEqual(1);
+      }
+    });
+  });
+}
