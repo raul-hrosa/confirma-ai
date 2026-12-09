@@ -1408,7 +1408,10 @@ button.tm:hover {
   display: grid;
   gap: 0 0.8rem;
   padding: 0 1.1rem 1.2rem;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+.fh > div {
+  min-width: 0;
 }
 .fh .f-name {
   grid-column: 1 / -1;
@@ -1610,4 +1613,121 @@ button.tm:hover {
 }
 .tbl td {
   white-space: nowrap;
+}
+
+/* variações dos formulários em linha */
+.fh .f-wide {
+  grid-column: 1 / -1;
+}
+.fh fieldset {
+  margin-top: 0.4rem;
+}
+.daychips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+label.daychip {
+  position: relative;
+  margin: 0;
+  font-weight: 700;
+}
+label.daychip input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  min-height: 0;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+label.daychip span {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 3.6rem;
+  min-height: 2.8rem;
+  padding: 0 0.9rem;
+  border: 2px solid var(--line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--muted);
+}
+label.daychip input:checked + span {
+  background: var(--brand);
+  border-color: var(--brand);
+  color: #fff;
+}
+label.daychip input:focus-visible + span {
+  outline: 3px solid var(--brand);
+  outline-offset: 2px;
+}
+.panel.danger {
+  border-color: #f3c9c6;
+}
+.panel.danger .ph b {
+  color: var(--bad);
+}
+button.bad {
+  background: var(--bad);
+}
+button.bad:hover {
+  background: #a31f1f;
+}
+@media (min-width: 900px) {
+  .fh.f-avail {
+    grid-template-columns: 10rem 10rem auto;
+    justify-content: start;
+    align-items: end;
+  }
+  .fh.f-avail .f-wide {
+    grid-column: 1 / -1;
+    margin-bottom: 0.3rem;
+  }
+  .fh.f-block {
+    grid-template-columns: 15rem 15rem minmax(0, 1fr) auto;
+    align-items: end;
+  }
+  .fh.f-block .f-wide {
+    grid-column: auto;
+  }
+  .fh.f-set {
+    grid-template-columns: repeat(3, 1fr);
+    max-width: 62rem;
+  }
+  .fh.f-set .f-wide:nth-child(-n + 2) {
+    grid-column: span 3;
+  }
+  .fh.f-set .note {
+    grid-column: 1 / -1;
+  }
+  .fh.f-set button[type='submit'] {
+    grid-column: 1 / -1;
+    justify-self: start;
+    width: auto;
+    padding: 0 2rem;
+    margin-top: 1rem;
+  }
+  .fh.f-del {
+    grid-template-columns: 18rem auto;
+    align-items: end;
+    justify-content: start;
+  }
+  .fh.f-del .f-wide {
+    grid-column: 1 / -1;
+  }
+  .fh.f-del button[type='submit'] {
+    grid-column: auto;
+    justify-self: start;
+    width: auto;
+    margin: 0;
+    padding: 0 1.6rem;
+  }
+}
+
+@media (max-width: 899px) {
+  .fh.f-block {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
