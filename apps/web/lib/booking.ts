@@ -24,13 +24,19 @@ type ProfessionalRules = {
   maxHorizonDays: number;
 };
 
-/** Postgres exclusion violation (23P01) raised by Appointment_no_overlap. */
+/**
+ * Postgres exclusion violation (23P01) raised by Appointment_no_overlap. Competing inserts for the
+ * same slot can also be aborted as a deadlock (40P01) or serialization failure (40001, Prisma
+ * P2034). In every case another booking won the slot, so they all mean "slot taken".
+ */
 export function isOverlapError(e: unknown): boolean {
   const text =
     e instanceof Error
       ? `${e.message} ${JSON.stringify(e, Object.getOwnPropertyNames(e))}`
       : String(e);
-  return text.includes('Appointment_no_overlap') || text.includes('23P01');
+  return ['Appointment_no_overlap', '23P01', '40P01', 'P2034', 'deadlock'].some((m) =>
+    text.includes(m),
+  );
 }
 
 export async function freeSlots(

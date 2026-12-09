@@ -144,6 +144,6 @@ describe('database constraint (last line of defence)', () => {
     const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
     expect(results.filter((r) => r.status === 'fulfilled')).toHaveLength(1);
     expect(failed).toHaveLength(2);
-    for (const f of failed) expect(isOverlapError(f.reason)).toBe(true);
+    for (const f of failed) expect(isOverlapError(f.reason), String(f.reason)).toBe(true);
   });
 });
