@@ -67,3 +67,77 @@ export function Note({ children, tone }: { children: ReactNode; tone?: 'bad' }) 
     </div>
   );
 }
+
+/** Login, signup and link verification: blue hero on mobile, split screen on desktop. */
+export function AuthShell({
+  title,
+  subtitle,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  children: ReactNode;
+}) {
+  return (
+    <div className="auth">
+      <header className="auth-hero">
+        <Logo />
+        <h1>{title}</h1>
+        {subtitle && <p>{subtitle}</p>}
+      </header>
+      <aside className="auth-pane" aria-hidden="true">
+        <Logo />
+        <h2>Seus clientes agendam. Você só confirma.</h2>
+        <ul>
+          <li>
+            <Icon name="link" />
+            Um link para a bio do Instagram e do WhatsApp
+          </li>
+          <li>
+            <Icon name="calendar" />
+            Agenda do dia e da semana, sem planilha
+          </li>
+          <li>
+            <Icon name="chat" />
+            Lembrete pronto no seu WhatsApp, com um toque
+          </li>
+        </ul>
+        <small>Feito para profissionais autônomos.</small>
+      </aside>
+      <main className="auth-form">
+        <div className="auth-card">
+          <h1>{title}</h1>
+          {subtitle && <p className="lead">{subtitle}</p>}
+          {children}
+        </div>
+      </main>
+    </div>
+  );
+}
+
+/** Confirmation shown after a login link was requested. */
+export function LinkSent({ children }: { children?: ReactNode }) {
+  return (
+    <div className="sent" role="status">
+      <div className="big">
+        <Icon name="mail" />
+      </div>
+      <h2>Confira seu e-mail</h2>
+      {children}
+      <ul className="steps">
+        <li>
+          <Icon name="mail" />
+          Abra o e-mail do Confirma
+        </li>
+        <li>
+          <Icon name="check" />
+          Toque em &quot;Entrar&quot;
+        </li>
+        <li>
+          <Icon name="calendar" />
+          Pronto, sua agenda abre sozinha
+        </li>
+      </ul>
+    </div>
+  );
+}
