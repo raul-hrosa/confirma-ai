@@ -1,4 +1,4 @@
-# Agenda com confirmação por WhatsApp
+# Confirma: agenda com confirmação por WhatsApp
 
 [![CI](https://github.com/raul-hrosa/confirma-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/raul-hrosa/confirma-ai/actions/workflows/ci.yml)
 [![Licença: MIT](https://img.shields.io/badge/licen%C3%A7a-MIT-green.svg)](LICENSE)
@@ -7,7 +7,12 @@ Agendamento simples para profissionais autônomos: o cliente escolhe um horário
 profissional confirma a presença pelo WhatsApp com um toque, sem prontuário, sem módulos e sem curva
 de aprendizado.
 
-<img src="docs/agendar.png" alt="Página pública de agendamento no celular: serviço, dia e horário" width="320">
+<p>
+  <img src="docs/agendar.png" alt="Página pública de agendamento no celular: serviço, dia e horário" width="240">
+  <img src="docs/painel.png" alt="Painel do profissional no computador: indicadores, agenda do dia e próximo atendimento" width="640">
+</p>
+
+<img src="docs/semana.png" alt="Agenda da semana em calendário, com os atendimentos coloridos por status" width="880">
 
 **Demo:** rode localmente (veja abaixo) e abra `/p/ana-exemplo`, o profissional de exemplo criado pelo seed.
 
