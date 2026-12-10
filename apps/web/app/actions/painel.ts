@@ -14,6 +14,7 @@ import { appUrl } from '@/lib/auth';
 import { requireProfessional } from '@/lib/auth-guard';
 import { localInputToUtc } from '@/lib/datetime';
 import { prisma } from '@/lib/db';
+import { DEMO_HANDLE } from '@/lib/demo';
 import { deriveAppointmentToken } from '@/lib/tokens';
 import { endSession } from '@/lib/auth';
 import {
@@ -242,6 +243,7 @@ export async function deleteClient(formData: FormData): Promise<void> {
 
 export async function deleteAccount(formData: FormData): Promise<void> {
   const pro = await requireProfessional();
+  if (pro.handle === DEMO_HANDLE) redirect('/painel/configuracoes?erro=demo');
   if (str(formData, 'confirm').trim().toLowerCase() !== pro.handle) {
     redirect('/painel/configuracoes?erro=confirmacao');
   }

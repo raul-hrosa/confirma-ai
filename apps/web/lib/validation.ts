@@ -17,6 +17,7 @@ export const RESERVED_HANDLES = new Set([
   'suporte',
   'ajuda',
   'www',
+  'demo',
 ]);
 
 export const emailSchema = z.string().trim().toLowerCase().max(254).pipe(z.email());

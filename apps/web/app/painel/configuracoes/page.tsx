@@ -37,6 +37,11 @@ export default async function Configuracoes({
           Configurações salvas.
         </p>
       )}
+      {erro === 'demo' && (
+        <p className="m-msg error" role="alert">
+          A conta de demonstração não pode ser excluída.
+        </p>
+      )}
       {erro === 'dados' && (
         <p className="m-msg error" role="alert">
           Confira os dados informados.
