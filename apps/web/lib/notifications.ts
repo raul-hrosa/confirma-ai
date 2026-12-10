@@ -1,6 +1,6 @@
 import 'server-only';
 import { DateTime } from 'luxon';
-import { sendEmail } from './email';
+import { sendTemplatedEmail } from './email';
 import { prisma } from './db';
 import { Prisma } from './generated/prisma/client';
 import { appUrl } from './auth';
@@ -11,6 +11,12 @@ const SUBJECT: Record<Kind, string> = {
   new_booking_pro: 'Novo agendamento',
   cancelled_pro: 'Agendamento cancelado',
   rescheduled_pro: 'Agendamento remarcado',
+};
+
+const INTRO: Record<Kind, string> = {
+  new_booking_pro: 'Um cliente marcou um horário com você.',
+  cancelled_pro: 'Um cliente cancelou o horário.',
+  rescheduled_pro: 'Um cliente remarcou o horário.',
 };
 
 /**
@@ -39,12 +45,17 @@ export async function notifyProfessional(kind: Kind, appointmentId: string): Pro
     const when = DateTime.fromJSDate(a.startsAt, { zone: a.professional.timezone })
       .setLocale('pt-BR')
       .toFormat("cccc, dd/MM 'às' HH:mm");
-    const text =
-      `${SUBJECT[kind]}\n\nCliente: ${a.client.name}\nServiço: ${a.service.name}\nHorário: ${when}\n\n` +
-      `Veja sua agenda: ${appUrl()}/painel`;
-
     try {
-      await sendEmail(a.professional.email, `${SUBJECT[kind]}: ${a.client.name}`, text);
+      await sendTemplatedEmail(a.professional.email, `${SUBJECT[kind]}: ${a.client.name}`, {
+        title: SUBJECT[kind],
+        intro: INTRO[kind],
+        rows: [
+          { label: 'Cliente', value: a.client.name },
+          { label: 'Serviço', value: a.service.name },
+          { label: 'Horário', value: when },
+        ],
+        button: { label: 'Abrir minha agenda', url: `${appUrl()}/painel` },
+      });
       await prisma.messageLog.update({ where: { idempotencyKey: key }, data: { status: 'SENT' } });
     } catch (e) {
       await prisma.messageLog.update({
