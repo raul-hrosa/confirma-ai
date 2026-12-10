@@ -9,10 +9,10 @@ de aprendizado.
 
 <p>
   <img src="docs/agendar.png" alt="Página pública de agendamento no celular: serviço, dia e horário" width="240">
-  <img src="docs/painel.png" alt="Painel do profissional no computador: indicadores, agenda do dia e próximo atendimento" width="640">
+  <img src="docs/painel.png" alt="Resumo do painel no computador: indicadores, situação dos agendamentos, serviços mais agendados e gráfico por dia" width="640">
 </p>
 
-<img src="docs/semana.png" alt="Agenda da semana em calendário, com os atendimentos coloridos por status" width="880">
+<img src="docs/semana.png" alt="Agenda da semana em calendário, com os atendimentos coloridos por situação" width="880">
 
 **Demo:** rode localmente (veja abaixo) e abra `/p/ana-exemplo`, o profissional de exemplo criado pelo seed.
 
