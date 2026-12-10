@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { DateTime } from 'luxon';
 import { bookAppointment } from '@/app/actions/public';
 import { Icon } from '@/components/icons';
+import { MaskedInput } from '@/components/masked-input';
 import { Shell } from '@/components/shell';
 import { prisma } from '@/lib/db';
 import { getPublicProfessional } from '@/lib/public';
@@ -57,15 +58,7 @@ export default async function Confirmar({ params, searchParams }: Props) {
         <label htmlFor="name">Seu nome</label>
         <input id="name" name="name" autoComplete="name" required minLength={2} maxLength={80} />
         <label htmlFor="phone">Seu WhatsApp (com DDD)</label>
-        <input
-          id="phone"
-          name="phone"
-          type="tel"
-          autoComplete="tel"
-          inputMode="tel"
-          required
-          placeholder="(11) 91234-5678"
-        />
+        <MaskedInput kind="phone" id="phone" name="phone" required placeholder="(11) 91234-5678" />
         <label htmlFor="email">E-mail (opcional)</label>
         <input
           id="email"

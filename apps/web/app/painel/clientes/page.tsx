@@ -1,5 +1,6 @@
 import { createClient, deleteClient } from '@/app/actions/painel';
 import { Icon, initialsOf } from '@/components/icons';
+import { MaskedInput } from '@/components/masked-input';
 import { Pagination } from '@/components/pagination';
 import { requireProfessional } from '@/lib/auth-guard';
 import { prisma } from '@/lib/db';
@@ -68,14 +69,12 @@ export default async function Clientes({
           </div>
           <div>
             <label htmlFor="cphone">WhatsApp com DDD</label>
-            <input
+            <MaskedInput
+              kind="phone"
               id="cphone"
               name="phone"
-              type="tel"
-              inputMode="tel"
               required
               placeholder="(11) 91234-5678"
-              autoComplete="off"
             />
           </div>
           <div>

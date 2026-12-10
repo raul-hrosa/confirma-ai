@@ -1,5 +1,6 @@
 import { createService, deleteService, toggleService } from '@/app/actions/painel';
 import { Icon } from '@/components/icons';
+import { MaskedInput } from '@/components/masked-input';
 import { Pagination } from '@/components/pagination';
 import { requireProfessional } from '@/lib/auth-guard';
 import { prisma } from '@/lib/db';
@@ -78,7 +79,7 @@ export default async function Servicos({
             <label htmlFor="price">Preço (opcional)</label>
             <div className="m-prefix">
               <span>R$</span>
-              <input id="price" name="price" inputMode="decimal" placeholder="80,00" />
+              <MaskedInput kind="money" id="price" name="price" placeholder="80,00" />
             </div>
           </div>
           <button type="submit" className="m-btn">
