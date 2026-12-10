@@ -25,35 +25,35 @@ export default async function Configuracoes({
     : [[pro.timezone, pro.timezone], ...ZONES];
 
   return (
-    <main className="wide">
-      <div className="page-title">
+    <main className="m-main">
+      <div className="m-pt">
         <div>
           <h1>Ajustes</h1>
-          <p className="hint">Seu perfil, fuso horário e regras de cancelamento.</p>
+          <p>Seu perfil, fuso horário e regras de cancelamento.</p>
         </div>
       </div>
       {ok && (
-        <p className="ok" role="status">
+        <p className="m-msg ok" role="status">
           Configurações salvas.
         </p>
       )}
       {erro === 'dados' && (
-        <p className="error" role="alert">
+        <p className="m-msg error" role="alert">
           Confira os dados informados.
         </p>
       )}
 
-      <section className="panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
           <b>Perfil e regras</b>
           <span>Aparece para os clientes</span>
         </div>
-        <form action={updateSettings} className="fh f-set">
-          <div className="f-wide">
+        <form action={updateSettings} className="m-fh f-set">
+          <div className="m-wide">
             <label htmlFor="name">Seu nome</label>
             <input id="name" name="name" defaultValue={pro.name} required maxLength={80} />
           </div>
-          <div className="f-wide">
+          <div className="m-wide">
             <label htmlFor="timezone">Fuso horário</label>
             <select id="timezone" name="timezone" defaultValue={pro.timezone}>
               {zones.map(([value, label]) => (
@@ -65,7 +65,7 @@ export default async function Configuracoes({
           </div>
           <div>
             <label htmlFor="cancelNoticeHours">Cancelar ou remarcar até</label>
-            <div className="in-suffix">
+            <div className="m-suffix">
               <input
                 id="cancelNoticeHours"
                 name="cancelNoticeHours"
@@ -80,7 +80,7 @@ export default async function Configuracoes({
           </div>
           <div>
             <label htmlFor="bookingNoticeHours">Antecedência para agendar</label>
-            <div className="in-suffix">
+            <div className="m-suffix">
               <input
                 id="bookingNoticeHours"
                 name="bookingNoticeHours"
@@ -95,7 +95,7 @@ export default async function Configuracoes({
           </div>
           <div>
             <label htmlFor="maxHorizonDays">Aceitar agendamentos até</label>
-            <div className="in-suffix">
+            <div className="m-suffix">
               <input
                 id="maxHorizonDays"
                 name="maxHorizonDays"
@@ -108,32 +108,32 @@ export default async function Configuracoes({
               <span>dias</span>
             </div>
           </div>
-          <div className="f-wide note" style={{ margin: '1rem 0 0' }}>
+          <div className="m-wide m-info">
             <Icon name="info" />
             <span>
               A política de cancelamento é mostrada ao cliente. Dentro do prazo, ele não consegue
               alterar sozinho e precisa falar com você.
             </span>
           </div>
-          <button type="submit">
+          <button type="submit" className="m-btn">
             <Icon name="check" />
             Salvar
           </button>
         </form>
       </section>
 
-      <section className="panel danger">
-        <div className="ph">
+      <section className="m-card danger">
+        <div className="m-ch">
           <b>Excluir minha conta</b>
           <span>Ação definitiva</span>
         </div>
-        <form action={deleteAccount} className="fh f-del">
+        <form action={deleteAccount} className="m-fh">
           {erro === 'confirmacao' && (
-            <p className="error f-wide" role="alert">
+            <p className="m-msg error m-wide" role="alert">
               Digite exatamente o seu apelido para confirmar.
             </p>
           )}
-          <p className="hint f-wide" style={{ margin: 0 }}>
+          <p className="m-hint m-wide">
             Apaga definitivamente sua conta, serviços, horários, clientes e atendimentos. Para
             confirmar, digite seu apelido: <strong>{pro.handle}</strong>
           </p>
@@ -141,7 +141,7 @@ export default async function Configuracoes({
             <label htmlFor="confirm">Apelido</label>
             <input id="confirm" name="confirm" autoComplete="off" required />
           </div>
-          <button type="submit" className="bad">
+          <button type="submit" className="m-btn bad">
             Excluir conta e dados
           </button>
         </form>

@@ -18,11 +18,11 @@ export function Pagination({
   const from = count === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(page * pageSize, count);
   return (
-    <nav className="pager" aria-label="Paginação">
-      <span className="info">
+    <nav className="m-pager" aria-label="Paginação">
+      <span>
         {from} a {to} de {count}
       </span>
-      <div className="pages">
+      <div className="m-pages">
         {page > 1 ? (
           <Link href={href(page - 1)} aria-label="Página anterior">
             <Icon name="left" />

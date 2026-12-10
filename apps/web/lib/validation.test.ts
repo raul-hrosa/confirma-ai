@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  clientSchema,
   emailSchema,
   handleSchema,
   parsePriceToCents,
@@ -79,5 +80,30 @@ describe('settingsSchema', () => {
     { bookingNoticeHours: '1.5' },
   ])('rejects out-of-range %j', (patch) => {
     expect(settingsSchema.safeParse({ ...ok, ...patch }).success).toBe(false);
+  });
+});
+
+describe('clientSchema', () => {
+  it('accepts name and phone with an empty e-mail', () => {
+    expect(
+      clientSchema.safeParse({ name: 'Maria Silva', phone: '(11) 91234-5678', email: '' }).success,
+    ).toBe(true);
+  });
+  it('lower-cases a valid e-mail', () => {
+    const r = clientSchema.parse({
+      name: 'Maria',
+      phone: '11912345678',
+      email: ' Maria@Exemplo.COM ',
+    });
+    expect(r.email).toBe('maria@exemplo.com');
+  });
+  it('rejects a bad e-mail, a short name and a short phone', () => {
+    expect(
+      clientSchema.safeParse({ name: 'Maria', phone: '11912345678', email: 'sem-arroba' }).success,
+    ).toBe(false);
+    expect(clientSchema.safeParse({ name: 'M', phone: '11912345678', email: '' }).success).toBe(
+      false,
+    );
+    expect(clientSchema.safeParse({ name: 'Maria', phone: '123', email: '' }).success).toBe(false);
   });
 });

@@ -58,33 +58,33 @@ export default async function Horarios({ searchParams }: { searchParams: Promise
   const hrefB = (p: number) => `/painel/horarios?ph=${pageA}&pb=${p}`;
 
   return (
-    <main className="wide">
-      <div className="page-title">
+    <main className="m-main">
+      <div className="m-pt">
         <div>
           <h1>Horários</h1>
-          <p className="hint">Quando você atende. Fuso horário: {pro.timezone}</p>
+          <p>Quando você atende. Fuso horário: {pro.timezone}</p>
         </div>
       </div>
       {erro && (
-        <p className="error" role="alert">
+        <p className="m-msg error" role="alert">
           {ERRORS[erro] ?? 'Confira os dados.'}
         </p>
       )}
 
-      <section className="panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
           <b>Novo horário de atendimento</b>
           <span>Marque os dias e defina o período</span>
         </div>
-        <form action={addAvailability} className="fh f-avail">
-          <fieldset className="f-wide">
+        <form action={addAvailability} className="m-fh f-avail">
+          <fieldset className="m-wide">
             <legend>Dias da semana</legend>
-            <div className="daychips">
+            <div className="m-days">
               {DAYS.map(([n, label]) => (
-                <label key={n} className="daychip">
+                <label key={n} className="m-day">
                   <input type="checkbox" name="weekday" value={n} />
                   <span>{label.slice(0, 3)}</span>
-                  <i className="sr"> {label}</i>
+                  <i className="m-sr"> {label}</i>
                 </label>
               ))}
             </div>
@@ -97,33 +97,33 @@ export default async function Horarios({ searchParams }: { searchParams: Promise
             <label htmlFor="end">Às</label>
             <input id="end" name="end" type="time" defaultValue="12:00" required />
           </div>
-          <button type="submit">
+          <button type="submit" className="m-btn">
             <Icon name="check" />
             Adicionar
           </button>
         </form>
       </section>
 
-      <section className="panel table-panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
           <b>Seus horários</b>
           <span>{countA} cadastrado(s)</span>
         </div>
         {countA === 0 ? (
-          <div className="blank">
+          <div className="m-blank">
             <Icon name="clock" />
             <b>Nenhum horário ainda</b>
             <span>Sem horários, ninguém consegue agendar. Cadastre o primeiro acima.</span>
           </div>
         ) : (
-          <table className="tbl">
+          <table className="m-tbl">
             <thead>
               <tr>
                 <th>Dia</th>
                 <th>Das</th>
                 <th>Às</th>
                 <th>
-                  <span className="sr">Ações</span>
+                  <span className="m-sr">Ações</span>
                 </th>
               </tr>
             </thead>
@@ -135,12 +135,12 @@ export default async function Horarios({ searchParams }: { searchParams: Promise
                   </td>
                   <td data-label="Das">{w.startTime}</td>
                   <td data-label="Às">{w.endTime}</td>
-                  <td className="acts">
+                  <td className="m-acts">
                     <form action={removeAvailability}>
                       <input type="hidden" name="id" value={w.id} />
                       <button
                         type="submit"
-                        className="mini ghost"
+                        className="m-mini ghost"
                         aria-label={`Remover ${dayName(w.weekday)} ${w.startTime} às ${w.endTime}`}
                       >
                         Remover
@@ -163,12 +163,12 @@ export default async function Horarios({ searchParams }: { searchParams: Promise
         )}
       </section>
 
-      <section className="panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
           <b>Novo bloqueio</b>
           <span>Folgas, férias e feriados</span>
         </div>
-        <form action={addBlock} className="fh f-block">
+        <form action={addBlock} className="m-fh f-block">
           <div>
             <label htmlFor="bstart">Início</label>
             <input id="bstart" name="start" type="datetime-local" required />
@@ -177,37 +177,37 @@ export default async function Horarios({ searchParams }: { searchParams: Promise
             <label htmlFor="bend">Fim</label>
             <input id="bend" name="end" type="datetime-local" required />
           </div>
-          <div className="f-wide f-reason">
+          <div className="m-wide">
             <label htmlFor="reason">Motivo (só você vê)</label>
             <input id="reason" name="reason" maxLength={200} />
           </div>
-          <button type="submit">
+          <button type="submit" className="m-btn">
             <Icon name="check" />
             Bloquear
           </button>
         </form>
       </section>
 
-      <section className="panel table-panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
           <b>Seus bloqueios</b>
           <span>{countB} futuro(s)</span>
         </div>
         {countB === 0 ? (
-          <div className="blank">
+          <div className="m-blank">
             <Icon name="calendar" />
             <b>Nenhum bloqueio futuro</b>
             <span>Bloqueie períodos em que você não vai atender.</span>
           </div>
         ) : (
-          <table className="tbl">
+          <table className="m-tbl">
             <thead>
               <tr>
                 <th>Início</th>
                 <th>Fim</th>
                 <th>Motivo</th>
                 <th>
-                  <span className="sr">Ações</span>
+                  <span className="m-sr">Ações</span>
                 </th>
               </tr>
             </thead>
@@ -219,10 +219,10 @@ export default async function Horarios({ searchParams }: { searchParams: Promise
                   </td>
                   <td data-label="Fim">{formatLocal(b.endsAt, pro.timezone)}</td>
                   <td data-label="Motivo">{b.reason || '-'}</td>
-                  <td className="acts">
+                  <td className="m-acts">
                     <form action={removeBlock}>
                       <input type="hidden" name="id" value={b.id} />
-                      <button type="submit" className="mini ghost">
+                      <button type="submit" className="m-mini ghost">
                         Remover
                       </button>
                     </form>

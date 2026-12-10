@@ -1,4 +1,4 @@
-import { deleteClient } from '@/app/actions/painel';
+import { createClient, deleteClient } from '@/app/actions/painel';
 import { Icon, initialsOf } from '@/components/icons';
 import { Pagination } from '@/components/pagination';
 import { requireProfessional } from '@/lib/auth-guard';
@@ -9,10 +9,10 @@ import { PAGE_SIZE, parsePage } from '@/lib/pagination';
 export default async function Clientes({
   searchParams,
 }: {
-  searchParams: Promise<{ ok?: string; pagina?: string }>;
+  searchParams: Promise<{ ok?: string; erro?: string; pagina?: string }>;
 }) {
   const pro = await requireProfessional();
-  const { ok, pagina } = await searchParams;
+  const { ok, erro, pagina } = await searchParams;
   const where = { professionalId: pro.id };
   const count = await prisma.client.count({ where });
   const pages = Math.max(1, Math.ceil(count / PAGE_SIZE));
@@ -26,43 +26,91 @@ export default async function Clientes({
   });
 
   return (
-    <main className="wide">
-      <div className="page-title">
+    <main className="m-main">
+      <div className="m-pt">
         <div>
           <h1>Clientes</h1>
-          <p className="hint">
-            Guardamos só nome e telefone. &quot;Excluir dados&quot; apaga o cadastro e todos os
-            atendimentos do cliente de forma definitiva.
+          <p>
+            Guardamos nome, telefone e, se o cliente quiser, o e-mail. &quot;Excluir dados&quot;
+            apaga o cadastro e todos os atendimentos do cliente de forma definitiva.
           </p>
         </div>
       </div>
       {ok && (
-        <p className="ok" role="status">
-          Dados do cliente excluídos.
+        <p className="m-msg ok" role="status">
+          {ok === 'novo' ? 'Cliente salvo.' : 'Dados do cliente excluídos.'}
+        </p>
+      )}
+      {erro && (
+        <p className="m-msg error" role="alert">
+          Confira o nome, o telefone (com DDD) e o e-mail.
         </p>
       )}
 
-      <section className="panel table-panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
+          <div>
+            <h2>Novo cliente</h2>
+            <p>Só nome e telefone são obrigatórios. Nunca registre dados de saúde.</p>
+          </div>
+        </div>
+        <form action={createClient} className="m-fh f3c">
+          <div>
+            <label htmlFor="cname">Nome</label>
+            <input
+              id="cname"
+              name="name"
+              required
+              minLength={2}
+              maxLength={80}
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label htmlFor="cphone">WhatsApp com DDD</label>
+            <input
+              id="cphone"
+              name="phone"
+              type="tel"
+              inputMode="tel"
+              required
+              placeholder="(11) 91234-5678"
+              autoComplete="off"
+            />
+          </div>
+          <div>
+            <label htmlFor="cemail">E-mail (opcional)</label>
+            <input id="cemail" name="email" type="email" maxLength={254} autoComplete="off" />
+          </div>
+          <button type="submit" className="m-btn">
+            <Icon name="plus" />
+            Adicionar
+          </button>
+        </form>
+      </section>
+
+      <section className="m-card">
+        <div className="m-ch">
           <b>Seus clientes</b>
           <span>{count} cadastrado(s)</span>
         </div>
         {count === 0 ? (
-          <div className="blank">
+          <div className="m-blank">
             <Icon name="users" />
             <b>Nenhum cliente ainda</b>
             <span>Os clientes aparecem aqui depois do primeiro agendamento.</span>
           </div>
         ) : (
-          <table className="tbl">
+          <table className="m-tbl">
             <thead>
               <tr>
                 <th>Cliente</th>
                 <th>WhatsApp</th>
                 <th>Atendimentos</th>
+                <th>E-mail</th>
                 <th>Lembretes</th>
                 <th>
-                  <span className="sr">Ações</span>
+                  <span className="m-sr">Ações</span>
                 </th>
               </tr>
             </thead>
@@ -70,24 +118,25 @@ export default async function Clientes({
               {clients.map((c) => (
                 <tr key={c.id}>
                   <td data-label="Cliente">
-                    <span className="who-cell">
-                      <span className="av sm">{initialsOf(c.name)}</span>
+                    <span className="m-who">
+                      <span className={`m-ava c${c.name.length % 6}`}>{initialsOf(c.name)}</span>
                       <b>{c.name}</b>
                     </span>
                   </td>
                   <td data-label="WhatsApp">{formatPhone(c.phone)}</td>
                   <td data-label="Atendimentos">{c._count.appointments}</td>
+                  <td data-label="E-mail">{c.email ?? 'não informado'}</td>
                   <td data-label="Lembretes">
-                    <span className={c.reminderConsentAt ? 'badge ok' : 'badge DONE'}>
+                    <span className={c.reminderConsentAt ? 'm-pill ok' : 'm-pill off'}>
                       {c.reminderConsentAt ? 'Aceitou' : 'Sem aceite'}
                     </span>
                   </td>
-                  <td className="acts">
+                  <td className="m-acts">
                     <form action={deleteClient}>
                       <input type="hidden" name="id" value={c.id} />
                       <button
                         type="submit"
-                        className="mini ghost"
+                        className="m-mini ghost"
                         aria-label={`Excluir dados de ${c.name}`}
                       >
                         Excluir dados

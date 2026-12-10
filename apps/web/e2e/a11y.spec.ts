@@ -38,7 +38,9 @@ test.afterAll(async () => {
 const PUBLIC = ['/', '/entrar', '/cadastro', '/entrar?enviado=1', '/privacidade', '/termos'];
 const PAINEL = [
   '/painel',
-  '/painel?vista=semana',
+  '/painel/agenda',
+  '/painel/agenda?vista=semana',
+  '/painel/agenda?vista=mes',
   '/painel/servicos',
   '/painel/horarios',
   '/painel/clientes',

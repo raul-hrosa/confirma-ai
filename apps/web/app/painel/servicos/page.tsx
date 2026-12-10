@@ -26,29 +26,29 @@ export default async function Servicos({
   });
 
   return (
-    <main className="wide">
-      <div className="page-title">
+    <main className="m-main">
+      <div className="m-pt">
         <div>
           <h1>Serviços</h1>
-          <p className="hint">O que seus clientes podem agendar pelo seu link.</p>
+          <p>O que seus clientes podem agendar pelo seu link.</p>
         </div>
       </div>
 
       {erro && (
-        <p className="error" role="alert">
+        <p className="m-msg error" role="alert">
           {erro === 'em-uso'
             ? 'Este serviço já tem atendimentos. Desative-o em vez de excluir.'
             : 'Confira os dados. A duração deve ter de 5 a 480 minutos.'}
         </p>
       )}
 
-      <section className="panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
           <b>Novo serviço</b>
           <span>Não escreva dados de saúde de clientes.</span>
         </div>
-        <form action={createService} className="fh">
-          <div className="f-name">
+        <form action={createService} className="m-fh f4">
+          <div>
             <label htmlFor="name">Nome</label>
             <input
               id="name"
@@ -60,7 +60,7 @@ export default async function Servicos({
           </div>
           <div>
             <label htmlFor="durationMin">Duração</label>
-            <div className="in-suffix">
+            <div className="m-suffix">
               <input
                 id="durationMin"
                 name="durationMin"
@@ -76,31 +76,31 @@ export default async function Servicos({
           </div>
           <div>
             <label htmlFor="price">Preço (opcional)</label>
-            <div className="in-prefix">
+            <div className="m-prefix">
               <span>R$</span>
               <input id="price" name="price" inputMode="decimal" placeholder="80,00" />
             </div>
           </div>
-          <button type="submit">
+          <button type="submit" className="m-btn">
             <Icon name="check" />
             Adicionar
           </button>
         </form>
       </section>
 
-      <section className="panel table-panel">
-        <div className="ph">
+      <section className="m-card">
+        <div className="m-ch">
           <b>Seus serviços</b>
           <span>{count} cadastrado(s)</span>
         </div>
         {count === 0 ? (
-          <div className="blank">
+          <div className="m-blank">
             <Icon name="list" />
             <b>Nenhum serviço ainda</b>
             <span>Cadastre o primeiro acima para abrir sua agenda.</span>
           </div>
         ) : (
-          <table className="tbl">
+          <table className="m-tbl">
             <thead>
               <tr>
                 <th>Serviço</th>
@@ -108,7 +108,7 @@ export default async function Servicos({
                 <th>Preço</th>
                 <th>Status</th>
                 <th>
-                  <span className="sr">Ações</span>
+                  <span className="m-sr">Ações</span>
                 </th>
               </tr>
             </thead>
@@ -123,20 +123,20 @@ export default async function Servicos({
                     {s.priceCents != null ? brl.format(s.priceCents / 100) : 'Sem preço'}
                   </td>
                   <td data-label="Status">
-                    <span className={s.active ? 'badge ok' : 'badge DONE'}>
+                    <span className={s.active ? 'm-pill ok' : 'm-pill off'}>
                       {s.active ? 'Ativo' : 'Inativo'}
                     </span>
                   </td>
-                  <td className="acts">
+                  <td className="m-acts">
                     <form action={toggleService}>
                       <input type="hidden" name="id" value={s.id} />
-                      <button type="submit" className="mini sec">
+                      <button type="submit" className="m-mini sec">
                         {s.active ? 'Desativar' : 'Ativar'}
                       </button>
                     </form>
                     <form action={deleteService}>
                       <input type="hidden" name="id" value={s.id} />
-                      <button type="submit" className="mini ghost">
+                      <button type="submit" className="m-mini ghost">
                         Excluir
                       </button>
                     </form>

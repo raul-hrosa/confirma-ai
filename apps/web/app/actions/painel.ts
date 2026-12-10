@@ -6,6 +6,7 @@ import {
   buildReminderText,
   buildWhatsAppLink,
   canMarkOutcome,
+  normalizePhone,
   validateWindow,
   windowsConflict,
 } from '@agenda/core';
@@ -15,7 +16,13 @@ import { localInputToUtc } from '@/lib/datetime';
 import { prisma } from '@/lib/db';
 import { deriveAppointmentToken } from '@/lib/tokens';
 import { endSession } from '@/lib/auth';
-import { blockSchema, parsePriceToCents, serviceSchema, settingsSchema } from '@/lib/validation';
+import {
+  blockSchema,
+  clientSchema,
+  parsePriceToCents,
+  serviceSchema,
+  settingsSchema,
+} from '@/lib/validation';
 
 function str(formData: FormData, key: string): string {
   const v = formData.get(key);
@@ -143,7 +150,7 @@ export async function setAppointmentStatus(formData: FormData): Promise<void> {
   )
     return;
   await prisma.appointment.update({ where: { id: appointment.id }, data: { status } });
-  revalidatePath('/painel');
+  revalidatePath('/painel', 'layout');
 }
 
 /** Phase 1 reminder: logs the action and opens the professional's own WhatsApp (wa.me). */
@@ -203,6 +210,26 @@ export async function updateSettings(formData: FormData): Promise<void> {
   });
   revalidatePath('/painel', 'layout');
   redirect('/painel/configuracoes?ok=1');
+}
+
+/** Adds a client by hand. No reminder consent is recorded: only the client can give it when booking. */
+export async function createClient(formData: FormData): Promise<void> {
+  const pro = await requireProfessional();
+  const parsed = clientSchema.safeParse({
+    name: str(formData, 'name'),
+    phone: str(formData, 'phone'),
+    email: str(formData, 'email'),
+  });
+  const phone = parsed.success ? normalizePhone(parsed.data.phone) : null;
+  if (!parsed.success || !phone) redirect('/painel/clientes?erro=dados');
+  const email = parsed.data.email || null;
+  await prisma.client.upsert({
+    where: { professionalId_phone: { professionalId: pro.id, phone } },
+    update: { name: parsed.data.name, ...(email ? { email } : {}) },
+    create: { professionalId: pro.id, name: parsed.data.name, phone, email },
+  });
+  revalidatePath('/painel/clientes');
+  redirect('/painel/clientes?ok=novo');
 }
 
 /** LGPD erasure: removes the client and, by cascade, their appointments and message logs. */

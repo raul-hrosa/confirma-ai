@@ -77,7 +77,7 @@ test('client books, professional sees it, client confirms and cancels', async ({
   await context.addCookies([
     { name: 'session', value: sessionToken, url: baseURL ?? 'http://localhost:3000' },
   ]);
-  await proPage.goto(`/painel?dia=${dayKey}`);
+  await proPage.goto(`/painel/agenda?dia=${dayKey}`);
   await expect(proPage.getByRole('article').getByText('Maria E2E')).toBeVisible();
   await expect(
     proPage.getByText('Aguardando').or(proPage.getByText('Agendado')).first(),

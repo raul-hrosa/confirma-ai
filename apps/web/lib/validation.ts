@@ -68,3 +68,10 @@ export const settingsSchema = z.object({
   bookingNoticeHours: z.coerce.number().int().min(0).max(168),
   maxHorizonDays: z.coerce.number().int().min(1).max(365),
 });
+
+/** Client added by hand by the professional. Only name, phone and an optional e-mail. */
+export const clientSchema = z.object({
+  name: nameSchema,
+  phone: z.string().trim().min(8).max(25),
+  email: z.union([z.literal(''), emailSchema]),
+});
