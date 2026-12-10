@@ -73,13 +73,15 @@ model Block {
   @@index([professionalId, startsAt])
 }
 
-/// Only name and phone are collected. No health data, ever.
+/// Name and phone are required; e-mail is optional (booking confirmation and reminders). No health data, ever.
 model Client {
   id                String    @id @default(uuid()) @db.Uuid
   professionalId    String    @db.Uuid
   name              String
   /// E.164, e.g. +5511912345678
   phone             String
+  /// Optional. Used only for the booking confirmation and, with consent, reminders.
+  email             String?
   /// When the client opted in to reminders. Null = no consent.
   reminderConsentAt DateTime? @db.Timestamptz(3)
   createdAt         DateTime  @default(now()) @db.Timestamptz(3)

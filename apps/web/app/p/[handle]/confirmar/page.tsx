@@ -13,7 +13,7 @@ type Props = {
 };
 
 const ERRORS: Record<string, string> = {
-  dados: 'Confira seu nome e telefone (com DDD).',
+  dados: 'Confira seu nome, telefone (com DDD) e e-mail.',
   muitas: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
 };
 
@@ -66,13 +66,26 @@ export default async function Confirmar({ params, searchParams }: Props) {
           required
           placeholder="(11) 91234-5678"
         />
+        <label htmlFor="email">E-mail (opcional)</label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          inputMode="email"
+          maxLength={254}
+          placeholder="voce@exemplo.com"
+        />
+        <p className="hint">
+          Se informar, enviamos a confirmação com o link para cancelar ou remarcar.
+        </p>
         <label className="check">
           <input type="checkbox" name="consent" /> Aceito receber lembretes deste horário por
-          WhatsApp.
+          WhatsApp ou e-mail.
         </label>
         <p className="hint">
-          Usamos só seu nome e telefone para este agendamento. Não escreva informações de saúde.
-          Veja a <a href="/privacidade">política de privacidade</a>.
+          Usamos só seu nome, telefone e e-mail (se informado) para este agendamento. Não escreva
+          informações de saúde. Veja a <a href="/privacidade">política de privacidade</a>.
         </p>
         <button type="submit">Confirmar agendamento</button>
       </form>

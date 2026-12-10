@@ -20,8 +20,8 @@ export default function Privacidade() {
       <h2>Quais dados coletamos</h2>
       <ul>
         <li>
-          <strong>Do cliente que agenda:</strong> nome, telefone e o horário agendado. Nada além
-          disso.
+          <strong>Do cliente que agenda:</strong> nome, telefone, o horário agendado e, se você
+          quiser, o e-mail. Nada além disso.
         </li>
         <li>
           <strong>Do profissional:</strong> nome, e-mail e apelido.

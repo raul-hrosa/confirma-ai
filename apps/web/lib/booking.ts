@@ -120,6 +120,8 @@ export interface BookingRequest {
   startsAt: Date;
   clientName: string;
   clientPhone: string;
+  /** Optional. Validated by the caller (zod); stored lower-cased. */
+  clientEmail?: string;
   reminderConsent: boolean;
 }
 
@@ -134,6 +136,7 @@ export async function createBooking(
 ): Promise<{ appointmentId: string; token: string }> {
   const phone = normalizePhone(req.clientPhone);
   const name = req.clientName.trim();
+  const email = req.clientEmail?.trim().toLowerCase() || null;
   if (!phone || name.length < 2 || name.length > 80 || Number.isNaN(req.startsAt.getTime())) {
     throw new BookingInputError('Invalid booking data');
   }
@@ -158,11 +161,16 @@ export async function createBooking(
 
       const client = await tx.client.upsert({
         where: { professionalId_phone: { professionalId: pro.id, phone } },
-        update: { name, ...(req.reminderConsent ? { reminderConsentAt: now } : {}) },
+        update: {
+          name,
+          ...(email ? { email } : {}),
+          ...(req.reminderConsent ? { reminderConsentAt: now } : {}),
+        },
         create: {
           professionalId: pro.id,
           name,
           phone,
+          email,
           reminderConsentAt: req.reminderConsent ? now : null,
         },
       });

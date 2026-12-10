@@ -3,7 +3,7 @@ import { DateTime } from 'luxon';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createBooking } from './booking';
 import { prisma } from './db';
-import { notifyProfessional } from './notifications';
+import { notifyClient, notifyProfessional, sendDueReminders } from './notifications';
 
 const TZ = 'America/Sao_Paulo';
 const handle = `nt-${Math.random().toString(36).slice(2, 10)}`;
@@ -60,5 +60,85 @@ describe('notifyProfessional', () => {
     await expect(
       notifyProfessional('new_booking_pro', '00000000-0000-4000-8000-000000000000'),
     ).resolves.toBeUndefined();
+  });
+});
+
+describe('notifyClient and reminders', () => {
+  const phone = '11912348888';
+  let apptId = '';
+
+  beforeAll(async () => {
+    const service = await prisma.service.findFirstOrThrow({ where: { professionalId: proId } });
+    const r = await createBooking({
+      professionalHandle: handle,
+      serviceId: service.id,
+      startsAt: day.set({ hour: 10 }).toUTC().toJSDate(),
+      clientName: 'Cliente E',
+      clientPhone: phone,
+      clientEmail: 'Cliente.E@Example.com',
+      reminderConsent: true,
+    });
+    apptId = r.appointmentId;
+  });
+
+  it('stores the e-mail lower-cased', async () => {
+    const c = await prisma.client.findFirstOrThrow({
+      where: { professionalId: proId, phone: '+55' + phone },
+    });
+    expect(c.email).toBe('cliente.e@example.com');
+  });
+
+  it('does nothing for a client without e-mail', async () => {
+    expect(await notifyClient('booking_confirmed_client', appointmentId)).toBe(false);
+    expect(
+      await prisma.messageLog.count({ where: { appointmentId, type: 'booking_confirmed_client' } }),
+    ).toBe(0);
+  });
+
+  it('sends the confirmation once even when called concurrently', async () => {
+    const results = await Promise.all([
+      notifyClient('booking_confirmed_client', apptId),
+      notifyClient('booking_confirmed_client', apptId),
+      notifyClient('booking_confirmed_client', apptId),
+    ]);
+    expect(results.filter(Boolean)).toHaveLength(1);
+    const logs = await prisma.messageLog.findMany({
+      where: { appointmentId: apptId, type: 'booking_confirmed_client' },
+    });
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({ channel: 'EMAIL', status: 'SENT' });
+  });
+
+  it('sends reminders only inside the window, once, and not when cancelled', async () => {
+    const start = (await prisma.appointment.findUniqueOrThrow({ where: { id: apptId } })).startsAt;
+    const early = new Date(start.getTime() - 30 * 3_600_000);
+    const inWindow = new Date(start.getTime() - 5 * 3_600_000);
+    const countFor = () =>
+      prisma.messageLog.count({ where: { appointmentId: apptId, type: 'reminder_client' } });
+
+    await sendDueReminders(early);
+    expect(await countFor()).toBe(0);
+
+    await sendDueReminders(inWindow);
+    await sendDueReminders(inWindow);
+    expect(await countFor()).toBe(1);
+
+    await prisma.appointment.update({ where: { id: apptId }, data: { status: 'CANCELLED' } });
+    expect(await notifyClient('reminder_client', apptId)).toBe(false);
+  });
+
+  it('skips the reminder when the client did not consent', async () => {
+    const service = await prisma.service.findFirstOrThrow({ where: { professionalId: proId } });
+    const r = await createBooking({
+      professionalHandle: handle,
+      serviceId: service.id,
+      startsAt: day.set({ hour: 11 }).toUTC().toJSDate(),
+      clientName: 'Cliente S',
+      clientPhone: '11912347777',
+      clientEmail: 'sem.consentimento@example.com',
+      reminderConsent: false,
+    });
+    expect(await notifyClient('reminder_client', r.appointmentId)).toBe(false);
+    expect(await notifyClient('booking_confirmed_client', r.appointmentId)).toBe(true);
   });
 });
