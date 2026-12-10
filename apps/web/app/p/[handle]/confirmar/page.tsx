@@ -4,7 +4,7 @@ import { DateTime } from 'luxon';
 import { bookAppointment } from '@/app/actions/public';
 import { Icon } from '@/components/icons';
 import { MaskedInput } from '@/components/masked-input';
-import { Shell } from '@/components/shell';
+import { ProCard, PubShell, StepHead } from '@/components/pub';
 import { prisma } from '@/lib/db';
 import { getPublicProfessional } from '@/lib/public';
 
@@ -17,6 +17,7 @@ const ERRORS: Record<string, string> = {
   dados: 'Confira seu nome, telefone (com DDD) e e-mail.',
   muitas: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.',
 };
+const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
 
 export default async function Confirmar({ params, searchParams }: Props) {
   const { handle } = await params;
@@ -30,62 +31,111 @@ export default async function Confirmar({ params, searchParams }: Props) {
   const start = inicio ? DateTime.fromISO(inicio, { zone: pro.timezone }) : null;
   if (!service || !start?.isValid) notFound();
 
-  const when = start.setLocale('pt-BR').toFormat("cccc, dd/MM 'às' HH:mm");
+  const when = start.setLocale('pt-BR').toFormat("ccc, dd 'de' LLL, HH:mm");
 
   return (
-    <Shell title="Confirmar agendamento" subtitle="Falta pouco para reservar." proName={pro.name}>
-      <div className="card sum">
-        <div className="leaf">
-          <small>{start.setLocale('pt-BR').toFormat('LLL')}</small>
-          <b>{start.toFormat('dd')}</b>
-        </div>
-        <div>
-          <b className="t">{service.name}</b>
-          <span>{when}</span>
-          <br />
-          <span>com {pro.name}</span>
-        </div>
-      </div>
-      <form action={bookAppointment}>
-        {erro && (
-          <p className="error" role="alert">
-            {ERRORS[erro] ?? 'Algo deu errado.'}
-          </p>
-        )}
+    <PubShell>
+      <ProCard
+        name={pro.name}
+        title="Confirmar agendamento"
+        subtitle="Falta pouco para reservar."
+      />
+      <form action={bookAppointment} className="pb-grid2">
         <input type="hidden" name="handle" value={pro.handle} />
         <input type="hidden" name="serviceId" value={service.id} />
         <input type="hidden" name="startsAt" value={start.toUTC().toISO() ?? ''} />
-        <label htmlFor="name">Seu nome</label>
-        <input id="name" name="name" autoComplete="name" required minLength={2} maxLength={80} />
-        <label htmlFor="phone">Seu WhatsApp (com DDD)</label>
-        <MaskedInput kind="phone" id="phone" name="phone" required placeholder="(11) 91234-5678" />
-        <label htmlFor="email">E-mail (opcional)</label>
-        <input
-          id="email"
-          name="email"
-          type="email"
-          autoComplete="email"
-          inputMode="email"
-          maxLength={254}
-          placeholder="voce@exemplo.com"
-        />
-        <p className="hint">
-          Se informar, enviamos a confirmação com o link para cancelar ou remarcar.
-        </p>
-        <label className="check">
-          <input type="checkbox" name="consent" /> Aceito receber lembretes deste horário por
-          WhatsApp ou e-mail.
-        </label>
-        <p className="hint">
-          Usamos só seu nome, telefone e e-mail (se informado) para este agendamento. Não escreva
-          informações de saúde. Veja a <a href="/privacidade">política de privacidade</a>.
-        </p>
-        <button type="submit">Confirmar agendamento</button>
+
+        <section className="pb-card">
+          <Link className="pb-back" href={`/p/${pro.handle}?servico=${service.id}`}>
+            <Icon name="left" />
+            Trocar horário
+          </Link>
+          <StepHead n={4}>Seus dados</StepHead>
+          {erro && (
+            <p className="pb-alert" role="alert" style={{ marginBottom: 14 }}>
+              {ERRORS[erro] ?? 'Algo deu errado.'}
+            </p>
+          )}
+          <div className="pb-form">
+            <div className="pb-fld">
+              <input
+                id="name"
+                name="name"
+                placeholder=" "
+                autoComplete="name"
+                required
+                minLength={2}
+                maxLength={80}
+              />
+              <label htmlFor="name">Seu nome</label>
+            </div>
+            <div className="pb-fld">
+              <MaskedInput kind="phone" id="phone" name="phone" required placeholder=" " />
+              <label htmlFor="phone">WhatsApp (com DDD)</label>
+            </div>
+            <div className="pb-fld">
+              <input
+                id="email"
+                name="email"
+                type="email"
+                placeholder=" "
+                autoComplete="email"
+                inputMode="email"
+                maxLength={254}
+              />
+              <label htmlFor="email">E-mail (opcional)</label>
+            </div>
+            <p className="pb-hint">
+              Se informar o e-mail, enviamos a confirmação com o link para cancelar ou remarcar.
+            </p>
+            <label className="pb-chk">
+              <input type="checkbox" name="consent" />
+              <span>
+                Aceito receber lembretes deste horário por WhatsApp ou e-mail. Uso só nome, data e
+                hora.
+              </span>
+            </label>
+            <p className="pb-hint">
+              Usamos só seu nome, telefone e e-mail (se informado) para este agendamento. Não
+              escreva informações de saúde. Veja a{' '}
+              <a href="/privacidade">política de privacidade</a>.
+            </p>
+          </div>
+        </section>
+
+        <section className="pb-card">
+          <h2 className="pb-h2">Seu horário</h2>
+          <div className="pb-sum first">
+            <dl>
+              <div>
+                <dt>Com</dt>
+                <dd>{pro.name}</dd>
+              </div>
+              <div>
+                <dt>Serviço</dt>
+                <dd>{service.name}</dd>
+              </div>
+              <div>
+                <dt>Duração</dt>
+                <dd>{service.durationMin} minutos</dd>
+              </div>
+              <div>
+                <dt>Quando</dt>
+                <dd>{when}</dd>
+              </div>
+              {service.priceCents != null && (
+                <div className="tot">
+                  <dt>Valor</dt>
+                  <dd>{brl.format(service.priceCents / 100)}</dd>
+                </div>
+              )}
+            </dl>
+          </div>
+          <button type="submit" className="pb-cta">
+            Confirmar agendamento
+          </button>
+        </section>
       </form>
-      <Link className="btn out" href={`/p/${pro.handle}?servico=${service.id}`}>
-        <Icon name="left" />
-        Escolher outro horário
-      </Link>
-    </Shell>
+    </PubShell>
   );
 }

@@ -22,6 +22,12 @@ test.beforeAll(async () => {
     [proId],
   );
   serviceId = svc.rows[0].id;
+  // Free times every day, so the public calendar has days to show.
+  await db.query(
+    `insert into "Availability"(id, "professionalId", weekday, "startTime", "endTime")
+     select gen_random_uuid(), $1, d, '09:00', '12:00' from generate_series(1, 7) d`,
+    [proId],
+  );
   sessionToken = generateToken();
   await db.query(
     `insert into "Session"(id, "professionalId", "tokenHash", "expiresAt")
@@ -55,7 +61,14 @@ for (const [device, viewport] of [
     test.use({ viewport });
 
     test('páginas públicas não têm violações do axe nem rolagem lateral', async ({ page }) => {
-      for (const url of [...PUBLIC, `/p/${handle}`, `/p/${handle}?servico=${serviceId}`]) {
+      const inicio = encodeURIComponent(new Date(Date.now() + 3 * 86_400_000).toISOString());
+      const urls = [
+        ...PUBLIC,
+        `/p/${handle}`,
+        `/p/${handle}?servico=${serviceId}`,
+        `/p/${handle}/confirmar?servico=${serviceId}&inicio=${inicio}`,
+      ];
+      for (const url of urls) {
         await page.goto(url);
         const result = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'best-practice'])

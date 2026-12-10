@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import { DateTime } from 'luxon';
 import { Icon } from '@/components/icons';
-import { Shell } from '@/components/shell';
+import { PubShell } from '@/components/pub';
 import { prisma } from '@/lib/db';
 import { getPublicProfessional } from '@/lib/public';
 import { hashToken } from '@/lib/tokens';
@@ -28,36 +28,29 @@ export default async function Agendado({ params, searchParams }: Props) {
     .toFormat("cccc, dd/MM 'às' HH:mm");
 
   return (
-    <Shell title="Horário reservado" proName={pro.name}>
-      <div className="done" role="status">
-        <div className="check-big">
+    <PubShell narrow>
+      <section className="pb-card pb-done" role="status">
+        <div className="okc">
           <Icon name="check" />
         </div>
-        <h1 style={{ margin: 0 }}>Agendado!</h1>
-      </div>
-      <div className="card det" style={{ marginTop: '1rem' }}>
-        <div>
-          <Icon name="calendar" />
+        <h1>Horário reservado</h1>
+        <div className="pb-when">
+          <b>{when}</b>
           <span>
-            <b>{when}</b>
-            <span>{appointment.service.name}</span>
+            {appointment.service.name}, {appointment.service.durationMin} minutos
+            <br />
+            com {pro.name}
           </span>
         </div>
-        <div>
-          <Icon name="user" />
-          <span>
-            <b>{pro.name}</b>
-          </span>
+        <div className="pb-note" style={{ justifyContent: 'center', textAlign: 'left' }}>
+          <Icon name="link" />
+          <span>Guarde este link: é por ele que você confirma, cancela ou remarca o horário.</span>
         </div>
-      </div>
-      <div className="note">
-        <Icon name="link" />
-        <span>Guarde este link: é por ele que você confirma, cancela ou remarca o horário.</span>
-      </div>
-      <a className="btn" href={`/c/${t}`}>
-        <Icon name="link" />
-        Gerenciar meu agendamento
-      </a>
-    </Shell>
+        <a className="pb-cta" href={`/c/${t}`}>
+          <Icon name="link" />
+          Gerenciar meu agendamento
+        </a>
+      </section>
+    </PubShell>
   );
 }

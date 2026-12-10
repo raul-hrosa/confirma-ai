@@ -55,20 +55,20 @@ test('client books, professional sees it, client confirms and cancels', async ({
   // 1. Client books through the public page.
   await page.goto(`/p/${handle}`);
   await page.getByRole('link', { name: 'Sessão E2E' }).click();
-  await page.locator(`a[href*="dia=${dayKey}"]`).click();
+  // The chosen day may fall in next month: open it directly, as a link from the calendar would.
+  await page.goto(`/p/${handle}?servico=${serviceId}&dia=${dayKey}`);
+  await expect(page.locator(`a[aria-current="date"][href*="dia=${dayKey}"]`)).toBeVisible();
   await page.getByRole('link', { name: '10:00' }).click();
   await page.getByLabel('Seu nome').fill('Maria E2E');
-  await page.getByLabel(/Seu WhatsApp/).fill('(11) 91234-5678');
+  await page.getByLabel(/WhatsApp \(com DDD\)/).fill('(11) 91234-5678');
   await page.getByLabel(/Aceito receber lembretes/).check();
   await page.getByRole('button', { name: 'Confirmar agendamento' }).click();
-  await expect(page.getByRole('heading', { name: 'Agendado!' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Horário reservado' })).toBeVisible();
   const clientLink = await page.locator('a[href^="/c/"]').getAttribute('href');
   expect(clientLink).toBeTruthy();
 
   // 2. The slot is gone for the next person.
-  await page.goto(`/p/${handle}`);
-  await page.getByRole('link', { name: 'Sessão E2E' }).click();
-  await page.locator(`a[href*="dia=${dayKey}"]`).click();
+  await page.goto(`/p/${handle}?servico=${serviceId}&dia=${dayKey}`);
   await expect(page.getByRole('link', { name: '10:00' })).toHaveCount(0);
   await expect(page.getByRole('link', { name: '09:00' })).toBeVisible();
 
