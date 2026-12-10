@@ -1,14 +1,14 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { z } from 'zod';
 import { BookingInputError, SlotTakenError, createBooking } from '@/lib/booking';
+import { currentClientIp } from '@/lib/client-ip-request';
 import { notifyClient, notifyProfessional } from '@/lib/notifications';
 import { emailSchema } from '@/lib/validation';
 import { createRateLimiter } from '@/lib/rate-limit';
 
-const bookingLimiter = createRateLimiter(10, 15 * 60_000);
+const bookingLimiter = createRateLimiter('booking', 10, 15 * 60_000);
 
 const schema = z.object({
   handle: z.string().min(1).max(40),
@@ -20,8 +20,7 @@ const schema = z.object({
 });
 
 export async function bookAppointment(formData: FormData): Promise<void> {
-  const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  const ip = await currentClientIp();
   const raw = Object.fromEntries(
     ['handle', 'serviceId', 'startsAt', 'name', 'phone', 'email'].map((k) => [
       k,
@@ -31,7 +30,7 @@ export async function bookAppointment(formData: FormData): Promise<void> {
   const base = `/p/${encodeURIComponent(String(raw.handle ?? ''))}`;
   const back = `${base}/confirmar?servico=${raw.serviceId}&inicio=${encodeURIComponent(String(raw.startsAt))}`;
 
-  if (!bookingLimiter(ip)) redirect(`${back}&erro=muitas`);
+  if (!(await bookingLimiter(ip))) redirect(`${back}&erro=muitas`);
   const parsed = schema.safeParse(raw);
   if (!parsed.success) redirect(`${back}&erro=dados`);
 

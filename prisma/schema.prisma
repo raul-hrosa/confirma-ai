@@ -146,6 +146,16 @@ model Session {
   @@index([professionalId])
 }
 
+/// Fixed-window counters for the public rate limits, shared by every app instance.
+model RateLimit {
+  key         String
+  windowStart DateTime @db.Timestamptz(3)
+  count       Int
+
+  @@id([key, windowStart])
+  @@index([windowStart])
+}
+
 enum MessageChannel {
   WHATSAPP_MANUAL
   EMAIL

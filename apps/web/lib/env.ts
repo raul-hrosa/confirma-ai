@@ -18,6 +18,12 @@ export function checkEnv(env: Record<string, string | undefined>, production: bo
   for (const key of REQUIRED_IN_PRODUCTION) {
     if (!env[key]?.trim()) problems.push(`${key} is required in production`);
   }
+  const hops = Number(env.TRUSTED_PROXY_HOPS);
+  if (!Number.isInteger(hops) || hops < 1) {
+    problems.push(
+      'TRUSTED_PROXY_HOPS must be an integer >= 1 in production (how many proxies sit in front of the app), otherwise every visitor shares one rate-limit bucket',
+    );
+  }
   if (env.APP_URL && !env.APP_URL.startsWith('https://')) {
     problems.push('APP_URL must use https in production');
   }

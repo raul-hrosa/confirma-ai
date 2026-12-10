@@ -89,6 +89,14 @@ O CI roda tudo isso a cada push. Deploy: veja [DEPLOY.md](DEPLOY.md).
   entram a API oficial, modelos aprovados e consentimento.
 - **Link do cliente derivado, não armazenado.** O token é um HMAC do id do agendamento com `APP_SECRET`:
   imprevisível sem o segredo, mas reproduzível para remontar o lembrete. No banco fica só o hash.
+- **Limite de requisições no banco.** Os contadores ficam na tabela `RateLimit` (janela fixa, incremento
+  atômico), então valem após reinício e com várias instâncias. O IP vem de `X-Forwarded-For` contando
+  `TRUSTED_PROXY_HOPS` proxies a partir da direita; o que o cliente escreve à esquerda é ignorado.
+  Em produção a variável é obrigatória.
+- **HSTS** (`Strict-Transport-Security`) é enviado só em produção.
+- **Segredos por arquivo.** `APP_SECRET`, `DATABASE_URL`, `RESEND_API_KEY`, `SMTP_PASS`, `CRON_SECRET` e
+  `DEMO_KEY` aceitam a forma `NOME_FILE=/caminho` (Docker/Kubernetes secrets). A variável comum, se
+  definida, tem prioridade.
   Os links expiram quando o horário começa e saem do `Referer` (`Referrer-Policy: no-referrer`).
 - **Login por link mágico próprio.** O Auth.js v5 ainda é beta e o adaptador do Prisma não declara
   suporte à versão atual. O fluxo é pequeno: token de uso único com hash no banco, consumido por um

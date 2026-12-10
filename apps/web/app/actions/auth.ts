@@ -1,23 +1,18 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { consumeMagicLink, endSession, issueMagicLink, startSession } from '@/lib/auth';
+import { currentClientIp } from '@/lib/client-ip-request';
 import { prisma } from '@/lib/db';
 import { Prisma } from '@/lib/generated/prisma/client';
 import { createRateLimiter } from '@/lib/rate-limit';
 import { loginSchema, signupSchema } from '@/lib/validation';
 
-const ipLimiter = createRateLimiter(10, 15 * 60_000);
-
-async function clientIp(): Promise<string> {
-  const h = await headers();
-  return h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-}
+const ipLimiter = createRateLimiter('auth', 10, 15 * 60_000);
 
 /** Same response whether or not the email exists, so accounts cannot be enumerated. */
 export async function requestLogin(formData: FormData): Promise<void> {
-  if (!ipLimiter(await clientIp())) redirect('/entrar?erro=muitas');
+  if (!(await ipLimiter(await currentClientIp()))) redirect('/entrar?erro=muitas');
   const parsed = loginSchema.safeParse({ email: formData.get('email') });
   if (!parsed.success) redirect('/entrar?erro=email');
 
@@ -30,7 +25,7 @@ export async function requestLogin(formData: FormData): Promise<void> {
 }
 
 export async function signUp(formData: FormData): Promise<void> {
-  if (!ipLimiter(await clientIp())) redirect('/cadastro?erro=muitas');
+  if (!(await ipLimiter(await currentClientIp()))) redirect('/cadastro?erro=muitas');
   const parsed = signupSchema.safeParse({
     name: formData.get('name'),
     handle: formData.get('handle'),

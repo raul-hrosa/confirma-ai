@@ -1,8 +1,13 @@
 import { config } from 'dotenv';
 import type { NextConfig } from 'next';
+import { applySecretFiles } from './lib/secret-files';
 
 // Single .env at the repo root (Next only reads apps/web/.env by default).
 config({ path: '../../.env', quiet: true });
+// Secrets can also come from files (NAME_FILE), e.g. the host's secret store.
+applySecretFiles(process.env);
+
+const isProd = process.env.NODE_ENV === 'production';
 
 const nextConfig: NextConfig = {
   reactStrictMode: true,
@@ -18,6 +23,10 @@ const nextConfig: NextConfig = {
           { key: 'X-Content-Type-Options', value: 'nosniff' },
           { key: 'X-Frame-Options', value: 'DENY' },
           { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=()' },
+          // HTTPS only, for two years. Production only: on http://localhost it would stick in the browser.
+          ...(isProd
+            ? [{ key: 'Strict-Transport-Security', value: 'max-age=63072000; includeSubDomains' }]
+            : []),
         ],
       },
       {

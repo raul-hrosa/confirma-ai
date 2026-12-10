@@ -1,6 +1,5 @@
 'use server';
 
-import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import {
   LinkClosedError,
@@ -10,18 +9,18 @@ import {
   rescheduleByToken,
 } from '@/lib/appointment-link';
 import { SlotTakenError } from '@/lib/booking';
+import { currentClientIp } from '@/lib/client-ip-request';
 import { prisma } from '@/lib/db';
 import { notifyProfessional } from '@/lib/notifications';
 import { hashToken } from '@/lib/tokens';
 import { createRateLimiter } from '@/lib/rate-limit';
 
-const limiter = createRateLimiter(30, 15 * 60_000);
+const limiter = createRateLimiter('cliente', 30, 15 * 60_000);
 
 async function guard(formData: FormData): Promise<string> {
-  const h = await headers();
-  const ip = h.get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
+  const ip = await currentClientIp();
   const token = String(formData.get('token') ?? '');
-  if (!limiter(ip)) redirect(`/c/${encodeURIComponent(token)}?erro=muitas`);
+  if (!(await limiter(ip))) redirect(`/c/${encodeURIComponent(token)}?erro=muitas`);
   return token;
 }
 

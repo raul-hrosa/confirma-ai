@@ -8,6 +8,7 @@ const prod = {
   RESEND_API_KEY: 're_x',
   EMAIL_FROM: 'Agenda <a@example.com>',
   CONTACT_EMAIL: 'privacidade@example.com',
+  TRUSTED_PROXY_HOPS: '1',
 };
 
 describe('checkEnv', () => {
@@ -15,10 +16,15 @@ describe('checkEnv', () => {
     expect(checkEnv(prod, true)).toEqual([]);
   });
   it('reports every missing variable in production', () => {
-    expect(checkEnv({}, true)).toHaveLength(6);
+    expect(checkEnv({}, true)).toHaveLength(7);
   });
   it('requires https for APP_URL in production', () => {
     expect(checkEnv({ ...prod, APP_URL: 'http://agenda.example.com' }, true)).toHaveLength(1);
+  });
+  it('requires a trusted proxy count in production', () => {
+    expect(checkEnv({ ...prod, TRUSTED_PROXY_HOPS: undefined }, true)).toHaveLength(1);
+    expect(checkEnv({ ...prod, TRUSTED_PROXY_HOPS: '0' }, true)).toHaveLength(1);
+    expect(checkEnv({ ...prod, TRUSTED_PROXY_HOPS: 'x' }, true)).toHaveLength(1);
   });
   it('rejects a short secret everywhere', () => {
     expect(checkEnv({ APP_SECRET: 'short' }, false)).toHaveLength(1);

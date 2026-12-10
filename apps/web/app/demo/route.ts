@@ -1,14 +1,14 @@
 import { timingSafeEqual } from 'node:crypto';
-import { headers } from 'next/headers';
 import { NextResponse } from 'next/server';
 import { startSession } from '@/lib/auth';
+import { currentClientIp } from '@/lib/client-ip-request';
 import { prisma } from '@/lib/db';
 import { DEMO_HANDLE } from '@/lib/demo';
 import { createRateLimiter } from '@/lib/rate-limit';
 
 export const dynamic = 'force-dynamic';
 
-const limiter = createRateLimiter(20, 15 * 60_000);
+const limiter = createRateLimiter('demo', 20, 15 * 60_000);
 
 function keyMatches(given: string | null): boolean {
   const secret = process.env.DEMO_KEY;
@@ -23,8 +23,8 @@ function keyMatches(given: string | null): boolean {
  * DEMO_KEY is set, only opens the fake-data "demo" professional, and never exposes real accounts.
  */
 export async function GET(req: Request) {
-  const ip = (await headers()).get('x-forwarded-for')?.split(',')[0]?.trim() ?? 'unknown';
-  if (!limiter(ip)) return new NextResponse('Muitas tentativas.', { status: 429 });
+  if (!(await limiter(await currentClientIp())))
+    return new NextResponse('Muitas tentativas.', { status: 429 });
   if (!keyMatches(new URL(req.url).searchParams.get('k'))) {
     return new NextResponse('Não encontrado.', { status: 404 });
   }
